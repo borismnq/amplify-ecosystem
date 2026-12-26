@@ -1,0 +1,11 @@
+{
+  "name": "amplify-ecosystem",
+  "private": true,
+  "workspaces": ["apps/portal"],
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "build": "npm run build -w apps/portal",
+    "migrate": "bash scripts/migrate.sh",
+    "test": "npm run test -w apps/portal && bash scripts/test-services.sh"
+  }
+}
