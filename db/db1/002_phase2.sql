@@ -1,0 +1,28 @@
+CREATE SCHEMA IF NOT EXISTS agents;
+CREATE SCHEMA IF NOT EXISTS evals;
+
+CREATE TABLE IF NOT EXISTS agents.runs (
+  id BIGSERIAL PRIMARY KEY,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  app_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  mode TEXT NOT NULL,
+  result JSONB NOT NULL
+);
+CREATE INDEX IF NOT EXISTS agents_runs_app_idx ON agents.runs (app_id, id DESC);
+
+CREATE TABLE IF NOT EXISTS evals.prompts (
+  id BIGSERIAL PRIMARY KEY,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  name TEXT NOT NULL,
+  version INTEGER NOT NULL,
+  template TEXT NOT NULL,
+  UNIQUE (name, version)
+);
+
+CREATE TABLE IF NOT EXISTS evals.runs (
+  id BIGSERIAL PRIMARY KEY,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  name TEXT NOT NULL,
+  result JSONB NOT NULL
+);

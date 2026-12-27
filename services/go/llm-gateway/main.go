@@ -15,19 +15,24 @@ import (
 	"unicode/utf8"
 )
 
-const maxPrompt = 4000
+const maxPrompt = 16000
 
 type completeRequest struct {
-	App    string `json:"app"`
-	Prompt string `json:"prompt"`
+	App      string `json:"app"`
+	Prompt   string `json:"prompt"`
+	System   string `json:"system,omitempty"`
+	Fallback string `json:"fallback,omitempty"`
+	NoCache  bool   `json:"noCache,omitempty"`
 }
 
 type completeResponse struct {
-	Text     string `json:"text"`
-	Model    string `json:"model"`
-	Cached   bool   `json:"cached"`
-	Latency  int    `json:"latencyMs"`
-	TokensIn int    `json:"tokensIn"`
+	Text      string `json:"text"`
+	Model     string `json:"model"`
+	Cached    bool   `json:"cached"`
+	Latency   int    `json:"latencyMs"`
+	TokensIn  int    `json:"tokensIn"`
+	TokensOut int    `json:"tokensOut"`
+	Local     bool   `json:"local"`
 }
 
 type trace struct {
@@ -44,8 +49,8 @@ type trace struct {
 }
 
 type cacheEntry struct {
-	text string
-	at   time.Time
+	gen generation
+	at  time.Time
 }
 
 type limiter struct {
@@ -86,7 +91,7 @@ type gateway struct {
 func main() {
 	g := &gateway{
 		cache: map[string]cacheEntry{},
-		limit: &limiter{hits: map[string][]time.Time{}, window: time.Minute, max: 30},
+		limit: &limiter{hits: map[string][]time.Time{}, window: time.Minute, max: 120},
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
@@ -116,7 +121,7 @@ func (g *gateway) complete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req completeRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&req); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 128<<10)).Decode(&req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "JSON inválido"})
 		return
 	}
@@ -127,30 +132,34 @@ func (g *gateway) complete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if utf8.RuneCountInString(req.Prompt) > maxPrompt {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "el prompt supera 4000 caracteres"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "el prompt supera 16000 caracteres"})
+		return
+	}
+	if utf8.RuneCountInString(req.System) > 4000 || utf8.RuneCountInString(req.Fallback) > 32000 || len(req.App) > 20 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "la solicitud supera el tamaño permitido"})
 		return
 	}
 
 	start := time.Now()
-	key := cacheKey(req.App, req.Prompt)
-	if text, ok := g.cached(key); ok {
+	key := cacheKey(req.App, req.System+"\x00"+req.Prompt+"\x00"+req.Fallback)
+	if gen, ok := g.cached(key); ok && !req.NoCache {
 		latency := int(time.Since(start).Milliseconds())
-		g.record(req, "local-cache", true, latency, tokenCount(req.Prompt), tokenCount(text), "ok")
+		g.record(req, gen.model, true, latency, gen.tokensIn, gen.tokensOut, "ok")
 		g.mu.Lock()
 		g.hits++
 		g.mu.Unlock()
-		writeJSON(w, http.StatusOK, completeResponse{Text: text, Model: "local-cache", Cached: true, Latency: latency, TokensIn: tokenCount(req.Prompt)})
+		writeJSON(w, http.StatusOK, completeResponse{Text: gen.text, Model: gen.model, Cached: true, Latency: latency, TokensIn: gen.tokensIn, TokensOut: gen.tokensOut, Local: gen.local})
 		return
 	}
 
-	text := localAnswer(req.Prompt)
-	g.store(key, text)
+	gen := generate(req)
+	g.store(key, gen)
 	latency := int(time.Since(start).Milliseconds())
-	g.record(req, "local", false, latency, tokenCount(req.Prompt), tokenCount(text), "ok")
+	g.record(req, gen.model, false, latency, gen.tokensIn, gen.tokensOut, "ok")
 	g.mu.Lock()
 	g.misses++
 	g.mu.Unlock()
-	writeJSON(w, http.StatusOK, completeResponse{Text: text, Model: "local", Cached: false, Latency: latency, TokensIn: tokenCount(req.Prompt)})
+	writeJSON(w, http.StatusOK, completeResponse{Text: gen.text, Model: gen.model, Cached: false, Latency: latency, TokensIn: gen.tokensIn, TokensOut: gen.tokensOut, Local: gen.local})
 }
 
 func (g *gateway) listTraces(w http.ResponseWriter, r *http.Request) {
@@ -180,38 +189,47 @@ func (g *gateway) stats(w http.ResponseWriter, r *http.Request) {
 	if total > 0 {
 		rate = float64(hits) / float64(total)
 	}
+	model := "local"
+	note := "Sin API key de proveedor: las respuestas se generan en local y no se envían a un LLM externo."
+	if list := providers(); len(list) > 0 {
+		model = strings.Join(list, " → ")
+		note = "Las apps públicas usan los proveedores configurados. Las apps personales solo envían datos a un proveedor si ALLOW_PERSONAL_LLM=1."
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"requests":  total,
 		"cacheHits": hits,
 		"cacheMiss": misses,
 		"cacheRate": rate,
 		"byApp":     byApp,
-		"model":     "local",
-		"note":      "Sin API key de proveedor: las respuestas se generan en local y no se envían a un LLM externo.",
+		"model":     model,
+		"note":      note,
 	})
 }
 
-func (g *gateway) cached(key string) (string, bool) {
+func (g *gateway) cached(key string) (generation, bool) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	entry, ok := g.cache[key]
 	if !ok || time.Since(entry.at) > 30*time.Minute {
-		return "", false
+		return generation{}, false
 	}
-	return entry.text, true
+	return entry.gen, true
 }
 
-func (g *gateway) store(key, text string) {
+func (g *gateway) store(key string, gen generation) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if len(g.cache) > 200 {
 		g.cache = map[string]cacheEntry{}
 	}
-	g.cache[key] = cacheEntry{text: text, at: time.Now()}
+	g.cache[key] = cacheEntry{gen: gen, at: time.Now()}
 }
 
 func (g *gateway) record(req completeRequest, model string, cached bool, latency, in, out int, status string) {
 	preview := strings.Join(strings.Fields(req.Prompt), " ")
+	if isPersonal(req.App) {
+		preview = "[contenido personal oculto]"
+	}
 	if utf8.RuneCountInString(preview) > 140 {
 		preview = string([]rune(preview)[:140]) + "…"
 	}

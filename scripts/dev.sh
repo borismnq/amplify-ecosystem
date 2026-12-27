@@ -5,18 +5,29 @@ cd "$ROOT"
 
 bash scripts/migrate.sh
 
-if [[ ! -x services/py/rag-indexer/.venv/bin/python ]]; then
+PY=services/py/rag-indexer/.venv/bin/python
+if [[ ! -x "$PY" ]]; then
   python3 -m venv services/py/rag-indexer/.venv
   services/py/rag-indexer/.venv/bin/pip install -q -r services/py/rag-indexer/requirements.txt
 fi
 
 (cd services/go/llm-gateway && go build -o /tmp/llm-gateway .)
-/tmp/llm-gateway &
-LLM_PID=$!
+(cd services/go/mcp-gateway && go build -o /tmp/mcp-gateway .)
 
-services/py/rag-indexer/.venv/bin/uvicorn app:app --app-dir services/py/rag-indexer --host 127.0.0.1 --port 4318 &
-RAG_PID=$!
+pids=()
+cleanup() {
+  for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
 
-trap 'kill $LLM_PID $RAG_PID 2>/dev/null || true' EXIT
+/tmp/llm-gateway & pids+=($!)
+# En desarrollo local, la consola MCP puede usar las herramientas personales.
+MCP_ALLOW_LOCAL_PRIVATE="${MCP_ALLOW_LOCAL_PRIVATE:-1}" /tmp/mcp-gateway & pids+=($!)
+
+UV=services/py/rag-indexer/.venv/bin/uvicorn
+"$UV" app:app --app-dir services/py/rag-indexer --host 127.0.0.1 --port 4318 & pids+=($!)
+PYTHONPATH="$ROOT/services/py/common" "$UV" orchestrator:app --app-dir services/py/agent-orchestrator --host 127.0.0.1 --port 4319 & pids+=($!)
+PYTHONPATH="$ROOT/services/py/common" "$UV" evaluator:app --app-dir services/py/eval-runner --host 127.0.0.1 --port 4320 & pids+=($!)
 
 npm run dev -w apps/portal -- --host 127.0.0.1 --port 4310
