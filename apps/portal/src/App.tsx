@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { APPS } from "./catalog";
 import { ApiError, getJSON, postJSON } from "./api";
+import Mcp from "./phase2/Mcp";
+import { Debates, Reviews } from "./phase2/Agents";
+import Evals from "./phase2/Evals";
+import { CVStudio, Jobs } from "./phase2/Career";
 
-type Route = "/" | "/trazas" | "/rag" | "/gateway" | "/brain";
+type Route = "/" | "/trazas" | "/rag" | "/gateway" | "/brain" | "/mcp" | "/evals" | "/debates" | "/reviews" | "/mcp-ecosystem" | "/jobs" | "/cv";
 
 const NAV: { path: Route; label: string }[] = [
   { path: "/", label: "Hub" },
@@ -10,6 +14,13 @@ const NAV: { path: Route; label: string }[] = [
   { path: "/rag", label: "RAG" },
   { path: "/gateway", label: "Gateway" },
   { path: "/brain", label: "Second Brain" },
+  { path: "/mcp", label: "MCP Playground" },
+  { path: "/evals", label: "Prompts y evaluaciones" },
+  { path: "/debates", label: "Debates" },
+  { path: "/reviews", label: "Revisor" },
+  { path: "/mcp-ecosystem", label: "Consola MCP" },
+  { path: "/jobs", label: "Vacantes" },
+  { path: "/cv", label: "CV Tailor" },
 ];
 
 function currentRoute(): Route {
@@ -19,6 +30,7 @@ function currentRoute(): Route {
 
 export default function App() {
   const [route, setRoute] = useState<Route>(currentRoute);
+  const [tailorJob, setTailorJob] = useState<number | null>(null);
 
   useEffect(() => {
     const onPop = () => setRoute(currentRoute());
@@ -29,6 +41,7 @@ export default function App() {
   function go(path: Route) {
     window.history.pushState({}, "", path);
     setRoute(path);
+    window.scrollTo(0, 0);
   }
 
   return (
@@ -36,21 +49,37 @@ export default function App() {
       <ServiceNotice />
       <header className="top">
         <div>
-          <p className="eyebrow">Fase 1 · Amplify Gen 3</p>
+          <p className="eyebrow">Fase 2 · Amplify Gen 3</p>
           <h1>Ecosistema</h1>
         </div>
         <nav>
-          {NAV.map((item) => (
+          {NAV.slice(0, 5).map((item) => (
             <button key={item.path} className={route === item.path ? "active" : ""} onClick={() => go(item.path)}>
               {item.label}
             </button>
           ))}
+          <select
+            aria-label="Apps de la fase 2"
+            className={NAV.slice(5).some((item) => item.path === route) ? "nav-select active" : "nav-select"}
+            value={NAV.slice(5).some((item) => item.path === route) ? route : ""}
+            onChange={(e) => { if (e.target.value) { setTailorJob(null); go(e.target.value as Route); } }}
+          >
+            <option value="">Más apps (fase 2)</option>
+            {NAV.slice(5).map((item) => <option key={item.path} value={item.path}>{item.label}</option>)}
+          </select>
         </nav>
       </header>
       {route === "/" && <Hub onOpen={go} />}
       {route === "/trazas" && <Traces />}
       {route === "/rag" && <Corpus corpus="public" title="RAG Studio" hint="Corpus público en db1. Pega un texto, indéxalo y busca el fragmento más cercano." />}
       {route === "/gateway" && <Gateway />}
+      {route === "/mcp" && <Mcp key="directory" />}
+      {route === "/mcp-ecosystem" && <Mcp key="ecosystem" ecosystem />}
+      {route === "/evals" && <Evals />}
+      {route === "/debates" && <Debates />}
+      {route === "/reviews" && <Reviews />}
+      {route === "/jobs" && <Jobs onTailor={(id) => { setTailorJob(id); go("/cv"); }} />}
+      {route === "/cv" && <CVStudio initialJob={tailorJob} onJobs={() => go("/jobs")} />}
       {route === "/brain" && <Corpus corpus="personal" title="Second Brain" hint="Tus notas viven en db2, separadas del corpus público." />}
     </div>
   );
@@ -59,24 +88,25 @@ export default function App() {
 function ServiceNotice() {
   const [offline, setOffline] = useState(false);
   useEffect(() => {
-    Promise.all([
-      fetch("/api/llm/health").then((res) => res.ok),
-      fetch("/api/rag/health").then((res) => res.ok),
-    ])
-      .then(([llm, rag]) => setOffline(!llm || !rag))
+    Promise.all(
+      ["llm", "rag", "agents", "evals", "mcp"].map((name) =>
+        fetch(`/api/${name}/health`).then((res) => res.ok && (res.headers.get("content-type") ?? "").includes("application/json")),
+      ),
+    )
+      .then((ok) => setOffline(ok.some((v) => !v)))
       .catch(() => setOffline(true));
   }, []);
   if (!offline) return null;
   return (
     <p className="notice">
-      El catálogo se puede recorrer aquí. Las trazas, el gateway y la búsqueda necesitan llm-gateway, rag-indexer y PostgreSQL en el entorno local.
+      El catálogo se puede recorrer aquí. Las demás apps necesitan los servicios del ecosistema y PostgreSQL en el entorno local.
     </p>
   );
 }
 
 function Hub({ onOpen }: { onOpen: (path: Route) => void }) {
   const [filter, setFilter] = useState<"Todas" | "Pública" | "Personal">("Todas");
-  const live = APPS.filter((app) => app.status === "fase-1").length;
+  const live = APPS.filter((app) => app.status !== "planeada").length;
   const visible = useMemo(
     () => APPS.filter((app) => filter === "Todas" || app.visibility === filter),
     [filter],
@@ -86,12 +116,12 @@ function Hub({ onOpen }: { onOpen: (path: Route) => void }) {
     <main>
       <section className="hero">
         <p>
-          Cinco apps de la fase 1 ya funcionan en local: el hub, las trazas, RAG Studio, el panel del gateway y Second Brain.
-          Las otras 20 están en el catálogo y se construyen en las fases siguientes.
+          Hay {live} apps disponibles en local, correspondientes a las fases 1 y 2: búsqueda de documentos, agentes, evaluaciones, herramientas MCP y seguimiento de carrera.
+          Las otras {APPS.length - live} están en el catálogo para las fases siguientes.
         </p>
         <div className="stats">
           <div><strong>{APPS.length}</strong><span>apps en el plan</span></div>
-          <div><strong>{live}</strong><span>en esta fase</span></div>
+          <div><strong>{live}</strong><span>disponibles</span></div>
           <div><strong>2</strong><span>bases PostgreSQL</span></div>
         </div>
       </section>
@@ -105,7 +135,7 @@ function Hub({ onOpen }: { onOpen: (path: Route) => void }) {
           <li key={app.id}>
             <div className="card-top">
               <span>{app.id}</span>
-              <span className={app.status === "fase-1" ? "pill live" : "pill"}>{app.status === "fase-1" ? "Disponible" : app.phase}</span>
+              <span className={app.status !== "planeada" ? "pill live" : "pill"}>{app.status !== "planeada" ? "Disponible" : app.phase}</span>
             </div>
             <h2>{app.name}</h2>
             <p>{app.summary}</p>
@@ -152,7 +182,8 @@ function Traces() {
       </div>
       {loading && <p className="muted">Cargando trazas…</p>}
       {error && <p className="error">{error}</p>}
-      {!loading && !error && rows.length === 0 && <p className="muted">Todavía no hay llamadas. Prueba una desde Gateway o RAG.</p>}
+      {!loading && !error && rows.length === 0 && <p className="muted">Todavía no hay llamadas. Prueba una desde Gateway o inicia un debate.</p>}
+      {!loading && <TraceSummary />}
       {rows.length > 0 && (
         <div className="table-wrap">
           <table>
@@ -174,6 +205,29 @@ function Traces() {
         </div>
       )}
     </main>
+  );
+}
+
+function TraceSummary() {
+  const [apps, setApps] = useState<Array<{ app: string; calls: number; cached: number; avgLatencyMs: number; tokens: number }>>([]);
+  useEffect(() => {
+    getJSON("/api/evals/v1/trace-summary").then((d) => setApps(d.apps ?? [])).catch(() => setApps([]));
+  }, []);
+  if (apps.length === 0) return null;
+  return (
+    <details className="panel" style={{ marginBottom: 16 }}>
+      <summary>Resumen por app · últimos 30 días</summary>
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>App</th><th>Llamadas</th><th>Desde caché</th><th>Latencia media</th><th>Tokens</th></tr></thead>
+          <tbody>
+            {apps.map((a) => (
+              <tr key={a.app}><td>{a.app}</td><td>{a.calls}</td><td>{a.cached}</td><td>{a.avgLatencyMs} ms</td><td>{a.tokens}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
   );
 }
 
@@ -214,7 +268,7 @@ function Gateway() {
     <main className="split">
       <section>
         <h2>LLM Gateway</h2>
-        <p className="muted">Sin una key de proveedor, el gateway responde en modo local y no envía el texto a un LLM externo.</p>
+        <p className="muted">El gateway envía las solicitudes a Gemini o Groq cuando hay claves configuradas. Sin claves, responde en modo local.</p>
         <label>
           Prompt
           <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={5} />
@@ -299,7 +353,7 @@ function Corpus({ corpus, title, hint }: { corpus: "public" | "personal"; title:
         <h3>Documentos</h3>
         {docs.length === 0 && !error && <p className="muted">No hay documentos todavía.</p>}
         <ul className="plain">
-          {docs.map((doc) => <li key={doc.id}>{doc.title} · {doc.chunks} fragmentos</li>)}
+          {docs.map((doc) => <li key={doc.id}>{doc.title} · {doc.chunks} {doc.chunks === 1 ? "fragmento" : "fragmentos"}</li>)}
         </ul>
       </section>
       <section>

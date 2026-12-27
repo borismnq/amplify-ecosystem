@@ -295,7 +295,7 @@ def review_diff(content: str) -> tuple[list[dict], list[str], dict]:
     if secret_files:
         out.append(finding("alta", "Posible secreto agregado", "Líneas agregadas con formato de credencial en: " + ", ".join(secret_files[:5]) + ".", "Elimina y rota la credencial."))
     scan(r"\b(eval|exec)\s*\(|dangerouslySetInnerHTML|\.innerHTML\s*=", "alta", "Ejecución o inserción de contenido", "Hay código que ejecuta o inserta contenido dinámico.", "Valida la entrada y evita ejecutar o insertar contenido del usuario.")
-    scan(r"(?i)(execute|query)\s*\(\s*f['\"].*\b(select|insert|update|delete)\b|(?i)(select|insert|update|delete)\b.*['\"]\s*\+", "alta", "SQL construido dinámicamente", "Una consulta parece concatenar valores.", "Usa consultas parametrizadas.")
+    scan(r"(?i)(execute|query)\s*\(\s*f['\"].*\b(select|insert|update|delete)\b|(select|insert|update|delete)\b.*['\"]\s*\+", "alta", "SQL construido dinámicamente", "Una consulta parece concatenar valores.", "Usa consultas parametrizadas.")
     scan(r"\b(TODO|FIXME|XXX)\b", "baja", "Trabajo pendiente", "Se agregaron marcas de tareas pendientes.", "Resuélvelas o registra una tarea.")
     scan(r"except\s*(Exception)?\s*:\s*(pass)?\s*$|catch\s*\([^)]*\)\s*\{\s*\}", "media", "Errores silenciados", "Hay bloques que pueden ocultar errores.", "Registra el error o maneja excepciones específicas.")
     scan(r"(?i)drop\s+(table|column|schema)|alter\s+table.*drop", "alta", "Cambio destructivo de datos", "El cambio elimina tablas, columnas o esquemas.", "Haz un respaldo y planifica una migración por etapas.")

@@ -307,7 +307,7 @@ func directory(w http.ResponseWriter, r *http.Request) {
 		{ID: "ecosystem-private", Name: "Ecosistema personal", Description: "Notas de Second Brain y vacantes, además de las herramientas públicas.", Kind: "integrado", Private: true, Endpoint: "/api/mcp/mcp/private"},
 	}
 	for _, e := range externals {
-		list = append(list, serverInfo{ID: e.ID, Name: e.Name, Description: e.Description, Kind: "externo"})
+		list = append(list, serverInfo{ID: e.ID, Name: e.Name, Description: e.Description, Kind: "externo", Private: e.TokenEnv != ""})
 	}
 	writeJSON(w, 200, map[string]any{
 		"servers":          list,
@@ -372,6 +372,10 @@ func invoke(w http.ResponseWriter, r *http.Request) {
 		for _, e := range externals {
 			if e.ID == p.Server {
 				found = true
+				if e.TokenEnv != "" && !privateAllowed(r) {
+					writeJSON(w, 401, map[string]string{"error": "se requiere acceso del propietario"})
+					return
+				}
 				c := &remote{cfg: e}
 				out, err := c.call(p.Method, params)
 				if err != nil {

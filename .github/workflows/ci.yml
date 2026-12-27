@@ -8,6 +8,18 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,7 +31,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: npm install
+      - run: npm ci
+      - run: node scripts/sync-catalog.mjs --check
       - run: npm run build
-      - run: go build -o /tmp/llm-gateway ./services/go/llm-gateway
-      - run: python3 -m py_compile services/py/rag-indexer/app.py
+      - run: npm run lint -w apps/portal
+      - run: (cd services/go/llm-gateway && go vet ./... && go build -o /tmp/llm-gateway .)
+      - run: (cd services/go/mcp-gateway && go vet ./... && go build -o /tmp/mcp-gateway .)
+      - name: Integration tests
+        run: |
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d postgres -c 'CREATE DATABASE db1;' -c 'CREATE DATABASE db2;'
+          bash scripts/dev.sh > /tmp/dev.log 2>&1 &
+          for port in 4310 4317 4318 4319 4320 4321; do
+            path=/health
+            if [ "$port" = 4310 ]; then path=/; fi
+            for i in $(seq 1 90); do
+              if curl -fsS "http://127.0.0.1:$port$path" >/dev/null 2>&1; then break; fi
+              sleep 1
+            done
+          done
+          bash scripts/test-services.sh || { cat /tmp/dev.log; exit 1; }
