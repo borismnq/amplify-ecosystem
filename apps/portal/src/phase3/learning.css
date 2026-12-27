@@ -1,0 +1,32 @@
+.learning { overflow-wrap: anywhere; }
+.learning h4 { margin: 14px 0 6px; font-size: 16px; }
+.learning .learning-check { flex-direction: row; align-items: center; gap: 8px; margin: 8px 0; }
+.learning .learning-check input { margin: 0; }
+.learning-list { list-style: none; padding: 0; margin: 12px 0 0; }
+.learning-list > li { border-top: 1px solid #e4dccf; padding: 12px 0; }
+.learning-list > li:last-child { padding-bottom: 0; }
+.learning-item { display: flex; justify-content: space-between; align-items: start; gap: 12px; flex-wrap: wrap; }
+.learning-item > div { min-width: 0; flex: 1 1 260px; }
+.learning-item p { margin: 4px 0; }
+.learning progress { width: 100%; height: 10px; accent-color: #7a4e2d; margin: 8px 0 16px; }
+.learning details { margin: 12px 0; }
+.learning summary { cursor: pointer; font-weight: 600; }
+.learning .learning-content { max-height: 480px; overflow: auto; font-family: inherit; font-size: 15px; }
+.learning .learning-question { font-size: 20px; line-height: 1.4; margin: 12px 0; }
+.learning textarea { width: 100%; resize: vertical; }
+.learning input, .learning select { width: 100%; min-width: 0; }
+.learning .inline label { flex: 1 1 180px; }
+.learning .learning-delete { background: #f7f1e6; padding: 12px; border-radius: 8px; margin-top: 12px; }
+.learning .learning-delete p { margin: 0 0 8px; }
+.learning .learning-score { font-size: 36px; font-weight: 600; margin: 0; }
+.learning a { overflow-wrap: anywhere; }
+.learning .learning-status { margin: 10px 0 0; }
+
+@media (max-width: 800px) {
+  .learning .panel { padding: 14px; }
+  .learning .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .learning .stats div { padding: 10px 8px; }
+  .learning .stats strong { font-size: 22px; }
+  .learning .learning-question { font-size: 18px; }
+  .learning th, .learning td { padding: 6px; }
+}
