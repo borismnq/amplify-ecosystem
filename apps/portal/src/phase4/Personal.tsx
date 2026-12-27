@@ -139,6 +139,7 @@ interface FinanceData {
   upcoming: Subscription[];
   expenses: Expense[];
   categories: string[];
+  expenseCategories: string[];
   summary: {
     currency: Currency;
     monthlySubscriptions: number;
@@ -552,6 +553,18 @@ function CsvPanel({ filters, onImported }: {
                 <div><strong>{preview.counts.duplicate}</strong><span>{preview.counts.duplicate === 1 ? "Duplicado" : "Duplicados"}</span></div>
               </div>
               {preview.missing.length > 0 && <p className="error" role="alert">Asigna las columnas obligatorias: {preview.missing.join(", ")}.</p>}
+              {preview.missing.length > 0 ? (
+                <div className="table-wrap">
+                  <table>
+                    <thead><tr><th>Línea</th>{preview.headers.map((h, i) => <th key={i}>{h || `Columna ${i + 1}`}</th>)}</tr></thead>
+                    <tbody>
+                      {preview.rows.slice(0, 10).map((r) => (
+                        <tr key={r.line}><td>{r.line}</td>{preview.headers.map((_, i) => <td key={i}>{r.raw[i] ?? ""}</td>)}</tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : <>
               <label>Mostrar filas
                 <select value={rowFilter} onChange={(e) => setRowFilter(e.target.value)}>
                   <option value="all">Todas</option>
@@ -606,6 +619,7 @@ function CsvPanel({ filters, onImported }: {
               <button className="primary" disabled={action.busy || preview.missing.length > 0 || importable === 0 || (preview.counts.invalid > 0 && !skipInvalid)} onClick={() => void commit()}>
                 Importar {count(importable, "registro", "registros")}
               </button>
+              </>}
             </>
           )}
         </section>
@@ -753,7 +767,7 @@ export function Finances() {
                     <label>Categoría
                       <select value={category} onChange={(e) => setCategory(e.target.value)}>
                         <option value="">Todas las categorías</option>
-                        {Array.from(new Set([...data.categories, ...(category ? [category] : [])])).map((v) => <option key={v} value={v}>{v}</option>)}
+                        {Array.from(new Set([...data.expenseCategories, ...(category ? [category] : [])])).map((v) => <option key={v} value={v}>{v}</option>)}
                       </select>
                     </label>
                     <label>Moneda
@@ -1504,6 +1518,17 @@ export function Sandbox() {
   }
 
   const busy = action.busy;
+  const currentId = current?.id;
+  useEffect(() => {
+    if (currentId !== undefined) {
+      document.getElementById("personal-run")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [currentId]);
+  useEffect(() => {
+    if (comparison) {
+      document.getElementById("personal-comparison")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [comparison]);
 
   return (
     <main className="stack personal">

@@ -143,6 +143,8 @@ def validation_message(exc: ValidationError) -> list[str]:
             msg = str(ctx.get("error", err["msg"]))
         else:
             msg = "valor inválido"
+        if kind == "value_error" and msg:
+            msg = msg[0].lower() + msg[1:]
         messages.append(f"{loc}: {msg}" if loc else msg)
     return messages
 
@@ -339,6 +341,7 @@ def finance_data(month: str = "", category: str = "", currency: str = "") -> dic
         categories = conn.execute(
             "SELECT category FROM finance.expenses UNION SELECT category FROM finance.subscriptions ORDER BY category"
         ).fetchall()
+        expense_categories = conn.execute("SELECT DISTINCT category FROM finance.expenses ORDER BY category").fetchall()
 
     target, rate = s["display_currency"], s["exchange_rate"]
 
@@ -393,6 +396,7 @@ def finance_data(month: str = "", category: str = "", currency: str = "") -> dic
         "upcoming": upcoming,
         "expenses": [expense_out(r, s) for r in expenses],
         "categories": [r["category"] for r in categories],
+        "expenseCategories": [r["category"] for r in expense_categories],
         "summary": {
             "currency": target,
             "monthlySubscriptions": money(recurring),
@@ -1125,7 +1129,7 @@ def run_tool(tool: str, text: str) -> dict:
         data = http_json(rag_url(), "/v1/search", {"corpus": corpus, "query": search_text}, timeout=10)
         results = []
         for r in data.get("results", []):
-            overlap = set(terms(search_text)) & set(terms(r["title"] + " " + r["content"]))
+            overlap = set(terms(search_text)) & set(terms(r["content"]))
             if float(r.get("score") or 0) <= 0 and not overlap:
                 continue
             results.append({
@@ -1510,6 +1514,35 @@ def local_response(definition: dict, user_input: str, steps: list[dict], instruc
         else:
             lines.append("1. Define el objetivo y los criterios para comprobar el resultado.")
             lines.append("2. Divide la tarea en partes pequeñas y prueba la primera.")
+
+    specific = norm(instruction)
+    if any(w in specific for w in ("conclusion", "conclu", "cierre", "sintesis")):
+        lines.append("")
+        lines.append("Conclusión:")
+        if collected:
+            titles = list(dict.fromkeys(item["title"] for _, item in collected))
+            failed = sum(1 for s in steps if s["status"] == "error")
+            lines.append(
+                f"{'Se encontró 1 resultado' if len(titles) == 1 else f'Se encontraron {len(titles)} resultados'}: "
+                + ", ".join(titles[:5]) + "."
+            )
+            if failed:
+                lines.append(f"{plural(failed, 'consulta falló', 'consultas fallaron')}; repite la ejecución para completar la información.")
+        else:
+            lines.append("No se obtuvo información de las herramientas para esta consulta.")
+    elif instruction and any(s["kind"] == "generate" for s in steps):
+        # Un segundo paso de redacción destaca la información relacionada con su propia instrucción.
+        wanted = set(terms(instruction))
+        ranked = sorted(
+            collected,
+            key=lambda pair: -len(wanted & set(terms(pair[1]["title"] + " " + pair[1]["content"]))),
+        )
+        if ranked:
+            lines = [f"Resultado para: {clip(user_input, 300)}", "", f"Enfoque: {clip(instruction, 300)}"]
+            for _, item in ranked[:3]:
+                lines.append(f"• {item['title']}: {clip(' '.join(item['content'].split()), 220)}")
+            lines.append("")
+            lines.append("El modo local aplica reglas fijas; revisa los pasos anteriores para ver todos los resultados.")
     return "\n".join(lines)
 
 
