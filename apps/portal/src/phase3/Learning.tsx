@@ -148,7 +148,7 @@ interface DraftHandle {
 }
 
 function AnswerBox({
-  sessionId, question, busy, onSubmit, onHint,   draftRef,
+  sessionId, question, busy, onSubmit, onHint, draftRef,
 }: {
   sessionId: number;
   question: Question;
@@ -769,6 +769,7 @@ export function Reading({ onNavigate }: Props = {}) {
           const message = errorText(err);
           if (!message.startsWith("Este artículo ya está")) {
             setManual(true);
+            if (message.startsWith("No se permiten enlaces")) setUrl("");
             setFetchError(`${message} Puedes pegar el contenido manualmente o corregir el enlace e intentarlo de nuevo.`);
             return;
           }
@@ -779,6 +780,7 @@ export function Reading({ onNavigate }: Props = {}) {
   }
 
   async function open(id: number) {
+    setNotice("");
     await run(async () => {
       const a: Article = await getJSON(`${READING}/articles/${id}`);
       showDetail(a, true);
@@ -873,11 +875,20 @@ export function Reading({ onNavigate }: Props = {}) {
         <section className="panel">
           <h3>Agregar lectura</h3>
           <div className="filters">
-            <button className={!manual ? "active" : ""} disabled={busy} onClick={() => { setManual(false); setFetchError(""); setError(""); }}>Desde un enlace</button>
+            <button className={!manual ? "active" : ""} disabled={busy} onClick={() => {
+              if (manual && !fetchError) {
+                setUrl("");
+                setTitle("");
+                setContent("");
+              }
+              setManual(false);
+              setFetchError("");
+              setError("");
+            }}>Desde un enlace</button>
             <button className={manual ? "active" : ""} disabled={busy} onClick={() => { setManual(true); setError(""); }}>Pegar contenido</button>
           </div>
           {fetchError && <p className="error" role="alert">{fetchError}</p>}
-          <form onSubmit={(e) => { e.preventDefault(); if (canAdd && !busy) void add(); }}>
+          <form autoComplete="off" onSubmit={(e) => { e.preventDefault(); if (canAdd && !busy) void add(); }}>
             <label>
               {manual ? "Enlace (opcional)" : "Enlace del artículo"}
               <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://ejemplo.com/articulo" maxLength={2000} disabled={busy} />

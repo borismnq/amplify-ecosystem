@@ -338,6 +338,8 @@ class Extractor(HTMLParser):
             prop = (attributes.get("property") or attributes.get("name") or "").lower()
             if prop in ("og:title", "twitter:title") and not self.og_title:
                 self.og_title = attributes.get("content") or ""
+        if tag == "body" and "head" in self.stack:
+            self.stack = self.stack[: self.stack.index("head")]
         if tag == "title":
             self.in_title = True
         if tag in self.BLOCK:
@@ -755,6 +757,28 @@ def create_article(p: ArticleIn):
     manual = p.content is not None
     if not url and not manual:
         raise HTTPException(422, "Escribe un enlace o pega el contenido del artículo.")
+    if manual and normalized:
+        host = urlsplit(normalized).hostname or ""
+        blocked = (
+            host == "localhost"
+            or host.endswith((".localhost", ".local", ".internal", ".localdomain", ".home.arpa"))
+            or host == "metadata"
+        )
+        try:
+            literal = ipaddress.ip_address(host)
+        except ValueError:
+            literal = None
+        if literal is not None and not public_ip(str(literal)):
+            blocked = True
+        # Rechazar también formas numéricas alternativas de IPv4, como 2130706433.
+        if literal is None:
+            try:
+                socket.inet_aton(host)
+                blocked = True
+            except OSError:
+                pass
+        if blocked:
+            raise HTTPException(422, "No se permiten enlaces a direcciones locales, privadas o de metadatos. Guarda el contenido sin ese enlace.")
     check_duplicate(normalized)
 
     if manual:

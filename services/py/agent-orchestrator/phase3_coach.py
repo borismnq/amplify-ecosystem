@@ -454,7 +454,7 @@ def local_feedback(q: dict, answer: str) -> dict:
     rubric = []
     for c in q["criteria"]:
         hits = sum(1 for k in c["keys"] if match_key(text, k))
-        score = 2 if hits >= 2 else 1 if hits == 1 else 0
+        score = 2 if hits >= 2 or (hits == 1 and len(words) >= 30) else 1 if hits == 1 else 0
         rubric.append({"criterion": c["text"], "score": score, "max": 2})
     reasoning = any(match_key(text, k) for k in ["porque", "por lo tanto", "ya que", "para evitar", "ventaja", "desventaja", "compromiso", "trade", "alternativa", "because", "sin embargo", "depende"])
     example = any(match_key(text, k) for k in ["por ejemplo", "ejemplo", "implement", "def", "func", "return", "caso", "for instance"])
