@@ -101,3 +101,8 @@ a { color: #7a4e2d; }
   .two { grid-template-columns: 1fr; }
   .stats.five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+@media (max-width: 800px) {
+  .stack summary { padding: 6px 0; }
+  .stack .actions a, .stack .inline a, .learning a { display: inline-flex; align-items: center; min-height: 32px; }
+}

@@ -221,7 +221,7 @@ function AnalysisView({ analysis }: { analysis: Analysis }) {
   return (
     <div>
       <div className="tags">
-        <span className="pill">{analysis.statements} instrucciones</span>
+        <span className="pill">{analysis.statements} {analysis.statements === 1 ? "instrucción" : "instrucciones"}</span>
         <span className="pill">Prioridad alta: {analysis.counts.alta}</span>
         <span className="pill">Media: {analysis.counts.media}</span>
         <span className="pill">Baja: {analysis.counts.baja}</span>
@@ -243,7 +243,9 @@ function AnalysisView({ analysis }: { analysis: Analysis }) {
         </div>
       )}
       {analysis.findings.length === 0 ? (
-        <p className="pass">No se encontraron observaciones con las reglas actuales.</p>
+        analysis.tables.length === 0
+          ? <p className="muted">Este análisis no identificó tablas, por lo que no pudo comprobar políticas RLS. Pega una migración con CREATE TABLE o ALTER TABLE para revisarlas.</p>
+          : <p className="pass">No se encontraron observaciones con las reglas actuales.</p>
       ) : (
         <ul className="findings">
           {analysis.findings.map((f, i) => (
@@ -1346,7 +1348,7 @@ export function ProductSpecs() {
           </section>
 
           <section className="panel">
-            <h3>Preguntas abiertas ({c.questions.filter((qq) => !qq.resolved).length} pendientes)</h3>
+            <h3>Preguntas abiertas pendientes: {c.questions.filter((qq) => !qq.resolved).length}</h3>
             <fieldset className="specs-plain" disabled={busy}>
               {c.questions.length === 0 && <p className="muted">No hay preguntas registradas.</p>}
               {c.questions.map((qq, i) => {

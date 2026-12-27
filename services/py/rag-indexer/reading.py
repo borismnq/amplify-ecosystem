@@ -537,6 +537,9 @@ def local_summary(content: str, limit: int = 3) -> str:
         if i == 0:
             score *= 1.25
         scored.append((score, i))
+    # En textos cortos, conserva menos oraciones para que el resumen sea más breve.
+    if len(sentences) > 1:
+        limit = min(limit, max(1, len(sentences) - 1))
     chosen = sorted(i for _, i in sorted(scored, key=lambda x: (-x[0], x[1]))[:limit])
     if not chosen:
         return clip(text, 1200)
@@ -657,7 +660,9 @@ def index_article(article_id: int) -> dict:
             header = ""
             if row["url"]:
                 header += f"Fuente: {row['url']}\n\n"
-            header += f"Resumen:\n{row['summary']}\n\nContenido:\n"
+            summary = (row["summary"] or "").strip()
+            if summary and summary != row["content"].strip():
+                header += f"Resumen:\n{summary}\n\nContenido:\n"
             body = header + row["content"]
             if len(body) > MAX_NOTE:
                 suffix = "\n\n[Contenido recortado al indexar; el texto completo se conserva en la cola de lectura.]"

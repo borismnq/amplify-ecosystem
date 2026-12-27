@@ -1139,6 +1139,16 @@ def analyze_sql(text: str) -> dict:
     statements = split_sql(text)
     if not statements:
         raise HTTPException(422, "Escribe al menos una instrucción SQL.")
+    known = set("""
+        abort alter analyze analyse begin call checkpoint close cluster comment commit copy create
+        deallocate declare delete discard do drop end execute explain fetch grant import insert listen
+        load lock merge move notify prepare reassign refresh reindex release reset revoke rollback
+        savepoint security select set show start table truncate unlisten update vacuum values with
+    """.split())
+    for st in statements:
+        tokens = [t for t in st.tokens if not (t.kind == "punct" and t.value == "(")]
+        if not tokens or tokens[0].word not in known:
+            raise HTTPException(422, f"No se reconoce una instrucción SQL en la línea {st.line}. Pega una migración o consulta de PostgreSQL.")
     findings: list[dict] = []
     tables: dict[str, dict] = {}
     policies: dict[tuple[str, str], dict] = {}

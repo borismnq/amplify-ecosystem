@@ -527,6 +527,7 @@ function RateLimits() {
 
   function run(e: FormEvent) {
     e.preventDefault();
+    setResults({});
     void action.run(async () => {
       if (!Number.isInteger(count) || count < 1 || count > 30) {
         throw new Error("Indica entre 1 y 30 solicitudes por algoritmo.");
@@ -1310,8 +1311,9 @@ export function EventsRadar() {
               <p className="muted spaced">Todavía no hay información sobre las fuentes.</p>
             ) : (
               <div className="table-wrap spaced">
+                <p className="muted">Número de eventos encontrados en cada fuente durante la última recopilación. La lista principal combina los duplicados y oculta los eventos pasados cuando el filtro muestra solo los próximos.</p>
                 <table>
-                  <thead><tr><th>Fuente</th><th>Estado</th><th>Eventos</th><th>Consulta</th></tr></thead>
+                  <thead><tr><th>Fuente</th><th>Estado</th><th>Eventos encontrados</th><th>Consulta</th></tr></thead>
                   <tbody>
                     {snapshot.sources.map((s) => (
                       <tr key={s.url}>
