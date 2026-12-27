@@ -5,7 +5,6 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
-import os
 import re
 import uuid
 from dataclasses import dataclass
@@ -17,7 +16,7 @@ from fastapi.responses import Response
 from psycopg import sql
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
-from eco import clip, connect, contains, jsonb, llm, norm, one, query, skills, terms
+from eco import clip, connect, jsonb, llm, norm, one, query, skills
 
 
 def guard(req: Request):
@@ -1795,6 +1794,22 @@ def extract_features(idea: str) -> tuple[list[str], list[str]]:
         if chunk.endswith("?") or chunk.startswith("¿"):
             continue
         words = chunk.split()
+        # Quitar la introducción que describe el producto en sí.
+        intro = re.match(
+            r"^.*?\b(?:crear|hacer|construir|desarrollar|tener|build|create)\s+"
+            r"(?:(?:una?|el|la|an?|the)\s+)?(?:aplicaci[oó]n|app|aplicativo|sistema|plataforma|herramienta|sitio web|web|application)\b"
+            r"(.*?\b(?:que permita|que permite|que permitan|para|donde|que|to|that|which)\b\s*)(.*)$",
+            chunk, flags=re.I,
+        )
+        if intro:
+            middle = intro.group(1)
+            tail = intro.group(2)
+            # Conservar la parte posterior al último conector si hay una audiencia intermedia.
+            tail_words = tail.split()
+            if any(verb_at(w) for w in tail_words):
+                words = tail_words
+            elif middle:
+                words = (middle + " " + tail).split()
         index = None
         for i, w in enumerate(words):
             if verb_at(w):
@@ -1913,8 +1928,11 @@ def local_spec(idea: str, title: str = "", audience: str = "", constraints: str 
             "Consultar y buscar los registros guardados",
             "Editar y eliminar registros existentes",
         ]
-    detected = [label for pattern, label in AUDIENCES if re.search(pattern, n)]
-    if not audience.strip():
+    detected = sorted(
+        [(m.start(), label) for pattern, label in AUDIENCES if (m := re.search(pattern, n))]
+    )
+    detected = [label for _, label in detected]
+    if not audience.strip() and detected:
         chosen_audience = detected[:3]
         audience = chosen_audience[0] if len(chosen_audience) == 1 else (
             ", ".join(chosen_audience[:-1]) + " y " + chosen_audience[-1].lower()

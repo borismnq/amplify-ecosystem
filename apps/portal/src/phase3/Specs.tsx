@@ -587,6 +587,7 @@ const PROJECT_STATUS: Record<ProjectStatus, string> = {
   en_desarrollo: "En desarrollo", completado: "Completado", archivado: "Archivado",
 };
 const TRANSFER_KEY = "amplify.productSpecs.lastTransferred";
+let pendingTransfer: string | null = null;
 
 interface SpeechResultEvent {
   resultIndex: number;
@@ -958,16 +959,21 @@ export function ProductSpecs() {
     let active = true;
     void refresh();
     void refreshVoices();
-    let transferred: string | null = null;
+    let transferred: string | null = pendingTransfer;
     try {
-      transferred = sessionStorage.getItem(TRANSFER_KEY);
+      transferred = sessionStorage.getItem(TRANSFER_KEY) ?? pendingTransfer;
       sessionStorage.removeItem(TRANSFER_KEY);
     } catch { /* Almacenamiento no disponible. */ }
+    // Conservar el destino durante el doble montaje de StrictMode.
+    pendingTransfer = transferred;
     const id = transferred ?? new URLSearchParams(window.location.search).get("project");
     if (id && /^\d+$/.test(id)) {
       void run(async () => {
         const p: Project = await getJSON(`${API}/product-specs/${id}`);
-        if (active) show(p);
+        if (active) {
+          pendingTransfer = null;
+          show(p);
+        }
       });
     } else {
       void (async () => {
@@ -975,21 +981,16 @@ export function ProductSpecs() {
           const data = await getJSON(`${API}/product-specs`);
           if (active && data.items?.length) {
             const p: Project = await getJSON(`${API}/product-specs/${data.items[0].id}`);
-            if (active) setProject((prev) => {
-              if (prev) return prev;
-              return p;
-            });
+            if (active) {
+              setProject((prev) => prev ?? p);
+              setDraft((prev) => prev ?? draftOf(p));
+            }
           }
         } catch { /* El error de carga se muestra en la lista. */ }
       })();
     }
     return () => { active = false; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Inicializar el borrador cuando se abre automáticamente el proyecto más reciente.
-  useEffect(() => {
-    if (project && (!draft || draft === null)) setDraft(draftOf(project));
-  }, [project, draft]);
 
   useEffect(() => {
     if (!dirty) return;

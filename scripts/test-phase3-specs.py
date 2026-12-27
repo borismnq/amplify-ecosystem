@@ -163,6 +163,9 @@ DROP TABLE public.antiguos;
         assert call(f"/v1/voice-specs/{v['id']}/download", raw=True) == vr["markdown"]
         assert any(x["id"] == v["id"] for x in call("/v1/voice-specs")["items"])
         call("/v1/voice-specs", {"idea": "          "}, expect=422)
+        simple = call("/v1/voice-specs", {"idea": "Necesito un sistema para gestionar inventario de mi tienda."})
+        voice_ids.append(simple["id"])
+        assert simple["result"]["tickets"]
 
         # ---------- A21 ----------
         p = call(f"/v1/voice-specs/{v['id']}/send", {})
