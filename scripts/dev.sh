@@ -13,6 +13,7 @@ fi
 
 (cd services/go/llm-gateway && go build -o /tmp/llm-gateway .)
 (cd services/go/mcp-gateway && go build -o /tmp/mcp-gateway .)
+(cd services/go/webhook-relay && go build -o /tmp/webhook-relay .)
 
 pids=()
 cleanup() {
@@ -29,5 +30,8 @@ UV=services/py/rag-indexer/.venv/bin/uvicorn
 "$UV" app:app --app-dir services/py/rag-indexer --host 127.0.0.1 --port 4318 & pids+=($!)
 PYTHONPATH="$ROOT/services/py/common" "$UV" orchestrator:app --app-dir services/py/agent-orchestrator --host 127.0.0.1 --port 4319 & pids+=($!)
 PYTHONPATH="$ROOT/services/py/common" "$UV" evaluator:app --app-dir services/py/eval-runner --host 127.0.0.1 --port 4320 & pids+=($!)
+
+/tmp/webhook-relay & pids+=($!)
+PYTHONPATH="$ROOT/services/py/common" "$UV" scraper:app --app-dir services/py/events-scraper --host 127.0.0.1 --port 4323 & pids+=($!)
 
 npm run dev -w apps/portal -- --host 127.0.0.1 --port 4310

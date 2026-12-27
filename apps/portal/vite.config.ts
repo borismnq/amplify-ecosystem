@@ -7,6 +7,8 @@ const services: Record<string, number> = {
   agents: 4319,
   evals: 4320,
   mcp: 4321,
+  webhooks: 4322,
+  events: 4323,
 };
 
 const proxy = Object.fromEntries(

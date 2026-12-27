@@ -5,8 +5,11 @@ import Mcp from "./phase2/Mcp";
 import { Debates, Reviews } from "./phase2/Agents";
 import Evals from "./phase2/Evals";
 import { CVStudio, Jobs } from "./phase2/Career";
+import { ProductSpecs, SqlCopilot, VoiceSpec } from "./phase3/Specs";
+import { EventsRadar, WebhookLab } from "./phase3/Community";
+import { Coach, Reading } from "./phase3/Learning";
 
-type Route = "/" | "/trazas" | "/rag" | "/gateway" | "/brain" | "/mcp" | "/evals" | "/debates" | "/reviews" | "/mcp-ecosystem" | "/jobs" | "/cv";
+type Route = "/" | "/trazas" | "/rag" | "/gateway" | "/brain" | "/mcp" | "/evals" | "/debates" | "/reviews" | "/mcp-ecosystem" | "/jobs" | "/cv" | "/sql" | "/voice-spec" | "/webhooks" | "/events" | "/coach" | "/reading" | "/product-specs";
 
 const NAV: { path: Route; label: string }[] = [
   { path: "/", label: "Hub" },
@@ -21,6 +24,13 @@ const NAV: { path: Route; label: string }[] = [
   { path: "/mcp-ecosystem", label: "Consola MCP" },
   { path: "/jobs", label: "Vacantes" },
   { path: "/cv", label: "CV Tailor" },
+  { path: "/sql", label: "SQL y RLS" },
+  { path: "/voice-spec", label: "Voice-to-Spec" },
+  { path: "/webhooks", label: "Webhooks y rate limits" },
+  { path: "/events", label: "Eventos tech Perú" },
+  { path: "/coach", label: "Coach de entrevistas" },
+  { path: "/reading", label: "Lecturas y resumen diario" },
+  { path: "/product-specs", label: "Especificaciones de producto" },
 ];
 
 function currentRoute(): Route {
@@ -52,12 +62,17 @@ export default function App() {
     window.scrollTo(0, 0);
   }
 
+  function navigate(path: string) {
+    const item = NAV.find((n) => n.path === path);
+    if (item) go(item.path);
+  }
+
   return (
     <div className="shell">
       <ServiceNotice />
       <header className="top">
         <div>
-          <p className="eyebrow">Fase 2 · Amplify Gen 3</p>
+          <p className="eyebrow">Fase 3 · Amplify Gen 3</p>
           <h1>Ecosistema</h1>
         </div>
         <nav>
@@ -67,13 +82,18 @@ export default function App() {
             </button>
           ))}
           <select
-            aria-label="Apps de la fase 2"
+            aria-label="Más apps"
             className={NAV.slice(5).some((item) => item.path === route) ? "nav-select active" : "nav-select"}
             value={NAV.slice(5).some((item) => item.path === route) ? route : ""}
             onChange={(e) => { if (e.target.value) { setTailorJob(null); go(e.target.value as Route); } }}
           >
-            <option value="">Más apps (fase 2)</option>
-            {NAV.slice(5).map((item) => <option key={item.path} value={item.path}>{item.label}</option>)}
+            <option value="">Más apps</option>
+            <optgroup label="Fase 2">
+              {NAV.slice(5, 12).map((item) => <option key={item.path} value={item.path}>{item.label}</option>)}
+            </optgroup>
+            <optgroup label="Fase 3">
+              {NAV.slice(12).map((item) => <option key={item.path} value={item.path}>{item.label}</option>)}
+            </optgroup>
           </select>
         </nav>
       </header>
@@ -88,6 +108,13 @@ export default function App() {
       {route === "/reviews" && <Reviews />}
       {route === "/jobs" && <Jobs onTailor={(id) => { setTailorJob(id); go("/cv"); }} />}
       {route === "/cv" && <CVStudio initialJob={tailorJob} onJobs={() => go("/jobs")} />}
+      {route === "/sql" && <SqlCopilot />}
+      {route === "/voice-spec" && <VoiceSpec onOpenProduct={() => go("/product-specs")} />}
+      {route === "/webhooks" && <WebhookLab />}
+      {route === "/events" && <EventsRadar />}
+      {route === "/coach" && <Coach onNavigate={navigate} />}
+      {route === "/reading" && <Reading onNavigate={navigate} />}
+      {route === "/product-specs" && <ProductSpecs />}
       {route === "/brain" && <Corpus corpus="personal" title="Second Brain" hint="Tus notas viven en db2, separadas del corpus público." />}
     </div>
   );
@@ -97,7 +124,7 @@ function ServiceNotice() {
   const [offline, setOffline] = useState(false);
   useEffect(() => {
     Promise.all(
-      ["llm", "rag", "agents", "evals", "mcp"].map((name) =>
+      ["llm", "rag", "agents", "evals", "mcp", "webhooks", "events"].map((name) =>
         fetch(`/api/${name}/health`).then((res) => res.ok && (res.headers.get("content-type") ?? "").includes("application/json")),
       ),
     )
@@ -124,7 +151,7 @@ function Hub({ onOpen }: { onOpen: (path: Route) => void }) {
     <main>
       <section className="hero">
         <p>
-          Hay {live} apps disponibles en local, correspondientes a las fases 1 y 2: búsqueda de documentos, agentes, evaluaciones, herramientas MCP y seguimiento de carrera.
+          Hay {live} apps disponibles en local, correspondientes a las fases 1, 2 y 3: búsqueda de documentos, agentes, evaluaciones, herramientas MCP y seguimiento de carrera, entrevistas y lectura.
           Las otras {APPS.length - live} están en el catálogo para las fases siguientes.
         </p>
         <div className="stats">

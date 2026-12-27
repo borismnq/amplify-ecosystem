@@ -618,3 +618,6 @@ def save_version(job_id: int, p: VersionEdit):
         (job_id, p.body),
     )
     return version_out(row)
+
+from phase3_specs import router as specs_router
+app.include_router(specs_router)

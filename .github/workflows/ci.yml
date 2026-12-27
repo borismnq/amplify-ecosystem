@@ -37,11 +37,12 @@ jobs:
       - run: npm run lint -w apps/portal
       - run: (cd services/go/llm-gateway && go vet ./... && go build -o /tmp/llm-gateway .)
       - run: (cd services/go/mcp-gateway && go vet ./... && go build -o /tmp/mcp-gateway .)
+      - run: (cd services/go/webhook-relay && go vet ./... && go build -o /tmp/webhook-relay .)
       - name: Integration tests
         run: |
           PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d postgres -c 'CREATE DATABASE db1;' -c 'CREATE DATABASE db2;'
           bash scripts/dev.sh > /tmp/dev.log 2>&1 &
-          for port in 4310 4317 4318 4319 4320 4321; do
+          for port in 4310 4317 4318 4319 4320 4321 4322 4323; do
             path=/health
             if [ "$port" = 4310 ]; then path=/; fi
             for i in $(seq 1 90); do

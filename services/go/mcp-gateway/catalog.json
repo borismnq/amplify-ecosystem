@@ -58,8 +58,9 @@
     "name": "SQL & RLS Copilot",
     "visibility": "Pública",
     "phase": "F3",
-    "status": "planeada",
-    "summary": "Genera migraciones SQL y políticas RLS."
+    "status": "fase-3",
+    "summary": "Genera migraciones SQL y políticas RLS.",
+    "path": "/sql"
   },
   {
     "id": "A08",
@@ -84,16 +85,18 @@
     "name": "Voice-to-Spec Builder",
     "visibility": "Pública",
     "phase": "F3",
-    "status": "planeada",
-    "summary": "Convierte una idea en brief y tickets."
+    "status": "fase-3",
+    "summary": "Convierte una idea en brief y tickets.",
+    "path": "/voice-spec"
   },
   {
     "id": "A11",
     "name": "Webhook & Rate-Limit Lab",
     "visibility": "Pública",
     "phase": "F3",
-    "status": "planeada",
-    "summary": "Captura webhooks y simula rate limits."
+    "status": "fase-3",
+    "summary": "Captura webhooks y simula rate limits.",
+    "path": "/webhooks"
   },
   {
     "id": "A12",
@@ -125,8 +128,9 @@
     "name": "Peru Tech Events Radar",
     "visibility": "Pública",
     "phase": "F3",
-    "status": "planeada",
-    "summary": "Eventos tech en Perú, generados como sitio estático."
+    "status": "fase-3",
+    "summary": "Eventos tech en Perú, generados como sitio estático.",
+    "path": "/events"
   },
   {
     "id": "A16",
@@ -151,8 +155,9 @@
     "name": "System Design & AI Coach",
     "visibility": "Personal",
     "phase": "F3",
-    "status": "planeada",
-    "summary": "Simulacros de entrevistas."
+    "status": "fase-3",
+    "summary": "Simulacros de entrevistas.",
+    "path": "/coach"
   },
   {
     "id": "A19",
@@ -168,16 +173,18 @@
     "name": "Daily Brief & Reading Queue",
     "visibility": "Personal",
     "phase": "F3",
-    "status": "planeada",
-    "summary": "Resume enlaces y los guarda en Second Brain."
+    "status": "fase-3",
+    "summary": "Resume enlaces y los guarda en Second Brain.",
+    "path": "/reading"
   },
   {
     "id": "A21",
     "name": "Product-to-Dev Spec Hub",
     "visibility": "Personal",
     "phase": "F3",
-    "status": "planeada",
-    "summary": "Aterriza ideas antes de construirlas."
+    "status": "fase-3",
+    "summary": "Aterriza ideas antes de construirlas.",
+    "path": "/product-specs"
   },
   {
     "id": "A22",
