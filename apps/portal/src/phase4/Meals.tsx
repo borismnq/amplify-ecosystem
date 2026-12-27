@@ -313,9 +313,15 @@ export default function Meals({ onNavigate }: { onNavigate?: (path: string) => v
       setPlan({ ...plan, checked });
       return;
     }
+    setPlan({ ...plan, checked });
     await action.run(async () => {
-      const result = await sendJSON("PUT", `${API}/plans/${plan.id}/shopping`, { checked });
-      setPlan((p) => p ? { ...p, checked: result.checked } : p);
+      try {
+        const result = await sendJSON("PUT", `${API}/plans/${plan.id}/shopping`, { checked });
+        setPlan((p) => p ? { ...p, checked: result.checked } : p);
+      } catch (err) {
+        setPlan((p) => p ? { ...p, checked: plan.checked } : p);
+        throw err;
+      }
     });
   }
 
