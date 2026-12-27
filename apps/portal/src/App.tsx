@@ -1,15 +1,26 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { APPS } from "./catalog";
 import { ApiError, getJSON, postJSON } from "./api";
 import Mcp from "./phase2/Mcp";
 import { Debates, Reviews } from "./phase2/Agents";
 import Evals from "./phase2/Evals";
 import { CVStudio, Jobs } from "./phase2/Career";
-import { ProductSpecs, SqlCopilot, VoiceSpec } from "./phase3/Specs";
-import { EventsRadar, WebhookLab } from "./phase3/Community";
-import { Coach, Reading } from "./phase3/Learning";
+const specs = () => import("./phase3/Specs");
+const ProductSpecs = lazy(() => specs().then((m) => ({ default: m.ProductSpecs })));
+const SqlCopilot = lazy(() => specs().then((m) => ({ default: m.SqlCopilot })));
+const VoiceSpec = lazy(() => specs().then((m) => ({ default: m.VoiceSpec })));
+const EventsRadar = lazy(() => import("./phase3/Community").then((m) => ({ default: m.EventsRadar })));
+const WebhookLab = lazy(() => import("./phase3/Community").then((m) => ({ default: m.WebhookLab })));
+const Coach = lazy(() => import("./phase3/Learning").then((m) => ({ default: m.Coach })));
+const Reading = lazy(() => import("./phase3/Learning").then((m) => ({ default: m.Reading })));
+const Calculator = lazy(() => import("./phase4/Tools").then((m) => ({ default: m.Calculator })));
+const ContractDiff = lazy(() => import("./phase4/Tools").then((m) => ({ default: m.ContractDiff })));
+const HealthMonitor = lazy(() => import("./phase4/Health").then((m) => ({ default: m.HealthMonitor })));
+const MealPlanner = lazy(() => import("./phase4/Health").then((m) => ({ default: m.MealPlanner })));
+const Finances = lazy(() => import("./phase4/Personal").then((m) => ({ default: m.Finances })));
+const Sandbox = lazy(() => import("./phase4/Personal").then((m) => ({ default: m.Sandbox })));
 
-type Route = "/" | "/trazas" | "/rag" | "/gateway" | "/brain" | "/mcp" | "/evals" | "/debates" | "/reviews" | "/mcp-ecosystem" | "/jobs" | "/cv" | "/sql" | "/voice-spec" | "/webhooks" | "/events" | "/coach" | "/reading" | "/product-specs";
+type Route = "/" | "/trazas" | "/rag" | "/gateway" | "/brain" | "/mcp" | "/evals" | "/debates" | "/reviews" | "/mcp-ecosystem" | "/jobs" | "/cv" | "/sql" | "/voice-spec" | "/webhooks" | "/events" | "/coach" | "/reading" | "/product-specs" | "/contracts" | "/calculator" | "/health-monitor" | "/meals" | "/finances" | "/sandbox";
 
 const NAV: { path: Route; label: string }[] = [
   { path: "/", label: "Hub" },
@@ -31,6 +42,12 @@ const NAV: { path: Route; label: string }[] = [
   { path: "/coach", label: "Coach de entrevistas" },
   { path: "/reading", label: "Lecturas y resumen diario" },
   { path: "/product-specs", label: "Especificaciones de producto" },
+  { path: "/contracts", label: "Comparar contratos" },
+  { path: "/calculator", label: "Calculadora de costos" },
+  { path: "/health-monitor", label: "Presión y hábitos" },
+  { path: "/meals", label: "Plan de comidas" },
+  { path: "/finances", label: "Finanzas" },
+  { path: "/sandbox", label: "Sandbox de agentes" },
 ];
 
 function currentRoute(): Route {
@@ -69,10 +86,10 @@ export default function App() {
 
   return (
     <div className="shell">
-      <ServiceNotice />
+      {route !== "/contracts" && route !== "/calculator" && <ServiceNotice />}
       <header className="top">
         <div>
-          <p className="eyebrow">Fase 3 · Amplify Gen 3</p>
+          <p className="eyebrow">Amplify Gen 3</p>
           <h1>Ecosistema</h1>
         </div>
         <nav>
@@ -92,11 +109,15 @@ export default function App() {
               {NAV.slice(5, 12).map((item) => <option key={item.path} value={item.path}>{item.label}</option>)}
             </optgroup>
             <optgroup label="Fase 3">
-              {NAV.slice(12).map((item) => <option key={item.path} value={item.path}>{item.label}</option>)}
+              {NAV.slice(12, 19).map((item) => <option key={item.path} value={item.path}>{item.label}</option>)}
+            </optgroup>
+            <optgroup label="Fase 4">
+              {NAV.slice(19).map((item) => <option key={item.path} value={item.path}>{item.label}</option>)}
             </optgroup>
           </select>
         </nav>
       </header>
+      <Suspense fallback={<main><p className="muted">Cargando aplicación…</p></main>}>
       {route === "/" && <Hub onOpen={go} />}
       {route === "/trazas" && <Traces />}
       {route === "/rag" && <Corpus corpus="public" title="RAG Studio" hint="Corpus público en db1. Pega un texto, indéxalo y busca el fragmento más cercano." />}
@@ -115,7 +136,14 @@ export default function App() {
       {route === "/coach" && <Coach onNavigate={navigate} />}
       {route === "/reading" && <Reading onNavigate={navigate} />}
       {route === "/product-specs" && <ProductSpecs />}
+      {route === "/contracts" && <ContractDiff />}
+      {route === "/calculator" && <Calculator />}
+      {route === "/health-monitor" && <HealthMonitor onNavigate={navigate} />}
+      {route === "/meals" && <MealPlanner onNavigate={navigate} />}
+      {route === "/finances" && <Finances />}
+      {route === "/sandbox" && <Sandbox />}
       {route === "/brain" && <Corpus corpus="personal" title="Second Brain" hint="Tus notas viven en db2, separadas del corpus público." />}
+      </Suspense>
     </div>
   );
 }
@@ -134,7 +162,7 @@ function ServiceNotice() {
   if (!offline) return null;
   return (
     <p className="notice">
-      El catálogo se puede recorrer aquí. Las demás apps necesitan los servicios del ecosistema y PostgreSQL en el entorno local.
+      El catálogo, la comparación de contratos y la calculadora funcionan sin servicios. Las demás apps necesitan los servicios del ecosistema y PostgreSQL en el entorno local.
     </p>
   );
 }
@@ -151,8 +179,7 @@ function Hub({ onOpen }: { onOpen: (path: Route) => void }) {
     <main>
       <section className="hero">
         <p>
-          Hay {live} apps disponibles en local, correspondientes a las fases 1, 2 y 3: búsqueda de documentos, agentes, evaluaciones, herramientas MCP y seguimiento de carrera, entrevistas y lectura.
-          Las otras {APPS.length - live} están en el catálogo para las fases siguientes.
+          Las {live} apps del ecosistema están disponibles en local: búsqueda de documentos, agentes, herramientas para desarrolladores, carrera, salud y finanzas.
         </p>
         <div className="stats">
           <div><strong>{APPS.length}</strong><span>apps en el plan</span></div>

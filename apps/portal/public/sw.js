@@ -1,6 +1,6 @@
 /* Solo se almacenan archivos estáticos del portal. Las respuestas de la API nunca se guardan. */
 const PREFIX = "amplify-portal-static-";
-const CACHE = PREFIX + "v1";
+const CACHE = PREFIX + "v2";
 const SHELL = "/index.html";
 const PUBLIC_FILES = [
   "/manifest.webmanifest",
@@ -36,7 +36,8 @@ function discover(text, base) {
   let match;
   while ((match = pattern.exec(text)) !== null) {
     try {
-      const url = new URL(match[1], base);
+        const ref = match[1];
+        const url = new URL(ref.startsWith("assets/") ? "/" + ref : ref, base);
       if (url.origin === self.location.origin && isStatic(url.pathname)) found.add(url.pathname);
     } catch {
       // Ignorar referencias que no sean URL válidas.

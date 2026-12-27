@@ -627,3 +627,6 @@ app.include_router(coach_router)
 
 from phase4_health import router as health_router
 app.include_router(health_router)
+
+from phase4_personal import router as personal_router
+app.include_router(personal_router)

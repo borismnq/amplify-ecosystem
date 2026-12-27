@@ -9,4 +9,7 @@ services/py/rag-indexer/.venv/bin/python scripts/test-phase2.py
 for suite in specs community learning; do
   services/py/rag-indexer/.venv/bin/python "scripts/test-phase3-$suite.py"
 done
+for suite in tools health personal; do
+  services/py/rag-indexer/.venv/bin/python "scripts/test-phase4-$suite.py"
+done
 echo "servicios ok"

@@ -112,16 +112,18 @@
     "name": "OpenAPI & JSON Contract Diff",
     "visibility": "Pública",
     "phase": "F4",
-    "status": "planeada",
-    "summary": "Detecta breaking changes entre dos esquemas."
+    "status": "fase-4",
+    "summary": "Detecta breaking changes entre dos esquemas.",
+    "path": "/contracts"
   },
   {
     "id": "A14",
     "name": "Amplify Basic & LLM Calculator",
     "visibility": "Pública",
     "phase": "F4",
-    "status": "planeada",
-    "summary": "Calcula cupos de Amplify Basic y presupuesto de tokens."
+    "status": "fase-4",
+    "summary": "Calcula cupos de Amplify Basic y presupuesto de tokens.",
+    "path": "/calculator"
   },
   {
     "id": "A15",
@@ -191,31 +193,35 @@
     "name": "Monitor de Presión y Hábitos",
     "visibility": "Personal",
     "phase": "F4",
-    "status": "planeada",
-    "summary": "Registro diario de presión, peso y ejercicio."
+    "status": "fase-4",
+    "summary": "Registro diario de presión, peso y ejercicio.",
+    "path": "/health-monitor"
   },
   {
     "id": "A23",
     "name": "Meal Planner Bajo en Sodio",
     "visibility": "Personal",
     "phase": "F4",
-    "status": "planeada",
-    "summary": "Menús semanales conectados al historial de salud."
+    "status": "fase-4",
+    "summary": "Menús semanales conectados al historial de salud.",
+    "path": "/meals"
   },
   {
     "id": "A24",
     "name": "Finanzas y Suscripciones",
     "visibility": "Personal",
     "phase": "F4",
-    "status": "planeada",
-    "summary": "Suscripciones y gastos en PEN/USD."
+    "status": "fase-4",
+    "summary": "Suscripciones y gastos en PEN/USD.",
+    "path": "/finances"
   },
   {
     "id": "A25",
     "name": "Sandbox de Experimentos",
     "visibility": "Personal",
     "phase": "F4",
-    "status": "planeada",
-    "summary": "Prototipos de agentes antes de publicarlos."
+    "status": "fase-4",
+    "summary": "Prototipos de agentes antes de publicarlos.",
+    "path": "/sandbox"
   }
 ]

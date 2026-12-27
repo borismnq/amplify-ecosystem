@@ -1,11 +1,15 @@
 # Ecosistema Amplify Gen 3
 
-Monorepo de las 25 apps del plan de Amplify Basic. El portal reúne 19 apps disponibles de las fases 1, 2 y 3.
+Monorepo de las 25 apps del plan de Amplify Basic. El portal reúne las 25 apps disponibles.
 
 - **Fase 1:** Hub del Ecosistema (A01), Agent Trace Viewer (A02), RAG Studio (A05), LLM Gateway Dashboard (A12) y Second Brain RAG (A19).
 - **Fase 2:** MCP Directory & Playground (A03), Prompt & Eval Studio (A04), Multi-Agent Debate Arena (A06), Architecture & PR Reviewer (A08), Ecosystem MCP Console (A09), Job Pipeline & Fit Scorer (A16) y CV Tailor Studio (A17).
 
 - **Fase 3:** SQL & RLS Copilot (A07), Voice-to-Spec Builder (A10), Webhook & Rate-Limit Lab (A11), Peru Tech Events Radar (A15), System Design & AI Coach (A18), Daily Brief & Reading Queue (A20) y Product-to-Dev Spec Hub (A21).
+
+- **Fase 4:** OpenAPI & JSON Contract Diff (A13), Amplify Basic & LLM Calculator (A14), Monitor de Presión y Hábitos (A22), Meal Planner Bajo en Sodio (A23), Finanzas y Suscripciones (A24) y Sandbox de Experimentos (A25).
+
+A13 y A14 funcionan completamente en el navegador. A22 se puede instalar como aplicación web progresiva (PWA) desde la compilación de producción del portal.
 
 ## Qué hay
 
@@ -14,7 +18,7 @@ Monorepo de las 25 apps del plan de Amplify Basic. El portal reúne 19 apps disp
 | `apps/portal` | Interfaz de las apps | 4310 |
 | `services/go/llm-gateway` | Enrutamiento a Gemini y Groq, caché, cuota y trazas en `db1` | 4317 |
 | `services/py/rag-indexer` | Indexación y búsqueda con pgvector | 4318 |
-| `services/py/agent-orchestrator` | Debates, revisiones, vacantes y adaptación de CV | 4319 |
+| `services/py/agent-orchestrator` | Debates, revisiones, especificaciones, carrera, salud, comidas, finanzas y sandbox | 4319 |
 | `services/py/eval-runner` | Versiones de prompts, comparaciones A/B y resumen de trazas | 4320 |
 | `services/go/mcp-gateway` | Servidor MCP del ecosistema y conexión con servidores MCP externos | 4321 |
 | `services/go/webhook-relay` | Captura y reenvío de webhooks, simulación de límites de solicitudes y ping a las bases | 4322 |
