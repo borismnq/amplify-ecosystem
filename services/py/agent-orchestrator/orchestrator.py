@@ -327,13 +327,18 @@ def review(p: ReviewIn):
     findings.sort(key=lambda f: SEVERITY[f["severity"]])
     high = sum(f["severity"] == "alta" for f in findings)
     if not findings:
-        fallback = "Las reglas automáticas no encontraron observaciones. Completa las pruebas sugeridas antes de continuar."
+        fallback = "Las reglas automáticas no encontraron observaciones."
+        if tests:
+            fallback += " Completa las pruebas sugeridas antes de continuar."
     else:
         count = "Se encontró 1 observación" if len(findings) == 1 else f"Se encontraron {len(findings)} observaciones"
-        fallback = (
-            f"{count}, {high} de prioridad alta. "
-            + ("Conviene resolver las de prioridad alta antes de continuar." if high else "Revisa las recomendaciones y completa las pruebas sugeridas.")
-        )
+        if high:
+            next_step = "Conviene resolver las de prioridad alta antes de continuar."
+        elif tests:
+            next_step = "Revisa las recomendaciones y completa las pruebas sugeridas."
+        else:
+            next_step = "Revisa las recomendaciones antes de continuar."
+        fallback = f"{count}, {high} de prioridad alta. {next_step}"
     # Redact possible secrets before sending content to an external model.
     safe = SECRET_RE.sub("[secreto oculto]", p.content)
     kind = "un diff de código" if p.kind == "diff" else "una arquitectura"

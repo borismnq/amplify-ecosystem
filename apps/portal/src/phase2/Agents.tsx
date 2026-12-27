@@ -163,7 +163,10 @@ export function Reviews() {
   const { busy, error, setError, run } = useAction();
 
   function switchKind(next: "architecture" | "diff") {
+    if (next === kind || busy) return;
     setKind(next);
+    h.setCurrent(null);
+    setError("");
     if (content === SAMPLE_ARCH || content === SAMPLE_DIFF || !content.trim()) {
       setContent(next === "diff" ? SAMPLE_DIFF : SAMPLE_ARCH);
     }
