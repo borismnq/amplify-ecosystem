@@ -258,6 +258,23 @@ test('referencias con caracteres escapados', () => {
   expect(diff(a, b), 'breaking', /tipo/);
 });
 
+test('composición recursiva con allOf', () => {
+  const a = api();
+  const s = a.components.schemas.Usuario;
+  a.components.schemas.Usuario = {
+    allOf: [
+      { type: 'object', properties: { id: { type: 'integer' } } },
+      { properties: { hijo: { $ref: '#/components/schemas/Usuario' }, nombre: s.properties.nombre } },
+    ],
+  };
+  assert.deepEqual(diff(a, a), []);
+  const b = clone(a);
+  b.components.schemas.Usuario.allOf[1].properties.nombre.type = 'boolean';
+  const c = diff(a, b);
+  expect(c, 'breaking', /Cambió el tipo/);
+  assert.ok(!c.some(x => x.message.includes('no usa ninguna operación')), json(c));
+});
+
 test('Swagger 2 y migración a OpenAPI 3', () => {
   const swagger = {
     swagger: '2.0',

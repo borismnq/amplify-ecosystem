@@ -354,8 +354,8 @@ export function importTraceSummary(data: unknown, previous: LlmRow[]): LlmRow[] 
     const name = `${a.app} · últimos 30 días`;
     const old = previous.find((r) => r.name === name) ?? previous[0] ?? newLlm(1);
     rows.push({
-      id: newId(), name, calls: String(a.calls), input: String(a.tokens / a.calls), output: "0",
-      cache: String((a.cached / a.calls) * 100), cacheMode: "response",
+      id: newId(), name, calls: String(a.calls), input: String(Number((a.tokens / a.calls).toFixed(2))), output: "0",
+      cache: String(Number(((a.cached / a.calls) * 100).toFixed(2))), cacheMode: "response",
       inputPrice: old.inputPrice, cachedPrice: old.cachedPrice, outputPrice: old.outputPrice,
     });
   }

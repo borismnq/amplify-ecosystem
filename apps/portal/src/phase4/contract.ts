@@ -482,13 +482,15 @@ class Differ {
     return effect === "wide" ? "breaking" : "info";
   }
 
-  track(doc: Doc, value: unknown) {
+  track(doc: Doc, value: unknown, seen = new Set<object>()) {
     const used = doc === this.a ? this.usedA : this.usedB;
-    const seen = new Set<object>();
     let v = value;
     while (isObj(v) && !seen.has(v)) {
       seen.add(v);
       used.add(v);
+      for (const key of ["allOf", "anyOf", "oneOf"]) {
+        for (const part of arr(v[key])) this.track(doc, part, seen);
+      }
       if (typeof v.$ref !== "string") break;
       v = lookup(doc, v.$ref);
     }
@@ -1219,7 +1221,7 @@ export function contractReport(result: DiffResult, filter: Severity | "all" = "a
     `- Fecha: ${limaDate(result.createdAt)}`,
     `- Documento anterior: ${result.beforeKind}`,
     `- Documento nuevo: ${result.afterKind}`,
-    `- Total: ${count("breaking")} incompatibles, ${count("warning")} advertencias, ${count("info")} compatibles`,
+    `- Total: ${count("breaking")} ${count("breaking") === 1 ? "incompatible" : "incompatibles"}, ${count("warning")} ${count("warning") === 1 ? "advertencia" : "advertencias"}, ${count("info")} ${count("info") === 1 ? "compatible" : "compatibles"}`,
     `- Filtro del informe: ${filter === "all" ? "todas las severidades" : SEVERITY_LABELS[filter]}`,
     "",
   ];
