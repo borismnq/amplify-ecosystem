@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "Ecosistema Amplify",
+  "short_name": "Amplify",
+  "description": "Portal personal de Amplify con seguimiento de presión arterial, hábitos y alimentación.",
+  "lang": "es-PE",
+  "start_url": "/health-monitor",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4efe6",
+  "theme_color": "#2a5b48",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Monitor de Presión y Hábitos", "url": "/health-monitor", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Meal Planner Bajo en Sodio", "url": "/meals", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
