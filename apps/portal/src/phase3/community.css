@@ -28,3 +28,6 @@
   .community .panel { padding: 14px; }
   .community .community-secret { align-items: stretch; flex-direction: column; }
 }
+
+.community table { min-width: 620px; overflow-wrap: normal; word-break: normal; }
+.community td:first-child { min-width: 2.5em; }

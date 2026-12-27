@@ -531,6 +531,17 @@ function RateLimits() {
       if (!Number.isInteger(count) || count < 1 || count > 30) {
         throw new Error("Indica entre 1 y 30 solicitudes por algoritmo.");
       }
+      const ranges: [string, number, number, number][] = [
+        ["La capacidad", capacity, 1, 20],
+        ["La ventana de tiempo", windowMs, 100, 60000],
+        ["El intervalo entre solicitudes", interval, 0, 10000],
+        ["La espera exponencial inicial", baseMs, 100, 10000],
+      ];
+      for (const [label, value, min, max] of ranges) {
+        if (!Number.isInteger(value) || value < min || value > max) {
+          throw new Error(`${label} debe ser un número entero entre ${min} y ${max}.`);
+        }
+      }
       const algorithms: Algorithm[] = algorithm === "all" ? ALGORITHMS.map((a) => a.id) : [algorithm];
       setResults({});
       const session = await api<{ id: string }>(`${WEBHOOKS}/v1/ratelimit/sessions`, {
@@ -577,7 +588,7 @@ function RateLimits() {
       <section className="panel">
         <h3>Configurar la simulación</h3>
         <p className="muted">Cada solicitud se envía al servicio de Go. El tiempo es simulado: puedes observar varios segundos de tráfico sin esperar.</p>
-        <form onSubmit={run}>
+        <form onSubmit={run} noValidate>
           <div className="two">
             <label>Algoritmo
               <select value={algorithm} onChange={(e) => setAlgorithm(e.target.value as Algorithm | "all")}>
@@ -720,6 +731,7 @@ const EVENT_MODES: Record<EventMode, string> = {
   hibrido: "Híbrido",
 };
 const EVENT_TOKENS = "amplify.a15.deleteTokens";
+const EVENT_CACHE = "amplify.a15.snapshot";
 
 function normalizeText(s: string) {
   return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -869,7 +881,13 @@ export function EventsRadar() {
         if (!res.ok) throw new Error(`No se pudo cargar la agenda publicada (HTTP ${res.status}).`);
         const data: unknown = await res.json();
         if (!validSnapshot(data)) throw new Error("La agenda publicada no tiene un formato válido.");
-        setSnapshot(data);
+        const cached = readStorage<unknown>(EVENT_CACHE, null);
+        if (validSnapshot(cached) && new Date(cached.generatedAt).getTime() > new Date(data.generatedAt).getTime()) {
+          setSnapshot(cached);
+          setLive(true);
+        } else {
+          setSnapshot(data);
+        }
       } catch (err) {
         if (!controller.signal.aborted) {
           setLoadError(`${errorText(err)} Puedes pulsar «Actualizar desde las fuentes» para consultar los eventos actuales.`);
@@ -882,11 +900,20 @@ export function EventsRadar() {
     return () => controller.abort();
   }, []);
 
+  function updateSnapshot(data: Snapshot) {
+    setSnapshot(data);
+    try {
+      localStorage.setItem(EVENT_CACHE, JSON.stringify(data));
+    } catch {
+      // Si no hay espacio, la vista actual conserva los datos.
+    }
+  }
+
   function refresh() {
     void action.run(async () => {
       setNotice("");
       const data = await api<Snapshot>(`${EVENTS}/v1/refresh`, { method: "POST" });
-      setSnapshot(data);
+      updateSnapshot(data);
       setLive(true);
       setLoadError("");
       if (data.status === "ok") setNotice(`Actualización completada: ${data.events.length} eventos disponibles.`);
@@ -894,7 +921,7 @@ export function EventsRadar() {
   }
 
   function saved(result: ImportResult) {
-    setSnapshot(result.snapshot);
+    updateSnapshot(result.snapshot);
     setLive(true);
     setLoadError("");
     if (result.deleteToken) {
@@ -955,7 +982,7 @@ export function EventsRadar() {
         method: "DELETE",
         token: tokens[e.id],
       });
-      setSnapshot(result.snapshot);
+      updateSnapshot(result.snapshot);
       setLive(true);
       setConfirmDelete("");
       const next = { ...tokens };
@@ -1045,7 +1072,7 @@ export function EventsRadar() {
           </button>
           {snapshot && (
             <small>
-              {live ? "Datos actualizados en esta sesión" : "Agenda publicada"}
+              {live ? "Datos actualizados en este navegador" : "Agenda publicada"}
               {snapshot.collectedAt ? ` · Última recopilación: ${limaDate(snapshot.collectedAt)}` : " · Aún no se recopilaron fuentes"}
             </small>
           )}

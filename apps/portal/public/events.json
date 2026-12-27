@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-27T01:32:00.808322+00:00",
-  "collectedAt": "2026-12-27T01:32:00.782854+00:00",
+  "generatedAt": "2026-12-27T01:39:47.137444+00:00",
+  "collectedAt": "2026-12-27T01:39:47.111050+00:00",
   "status": "ok",
   "mode": "local",
   "events": [
@@ -17,7 +17,7 @@
       "origin": "source",
       "source": "Meetup · AWS User Group Peru",
       "location": "",
-      "description": "AWS User Group Peru\n**AWS re:Cap 2026: lo que se vivió en Las Vegas**\n\n🚀 AWS re:Cap 2026\n📅 Fecha: domingo 27 de diciembre de 2026\n🕐 Hora: 8:00 p.m. (Perú) / 10:00 p.m. (Argentina)\n🎟 Evento gratuito\n📍 Lugar: virtual\n\n**✨ Sobre este evento**\nCada diciembre, miles de personas viajan a Las Vegas para re:Invent, el evento más grande de AWS. Desde aquí muchos lo vemos por streaming y pensamos: \"algún día\".\n\nEste domingo nos juntamos a conversar sobre cómo hacer que ese día llegue. No necesitas haber ido a re:Invent ni tener experiencia en Amazon Web Services (AWS) o computación en la nube. Es un espacio para todos; para preguntar con confianza, conocer gente de la comunidad y seguir creciendo juntos.\n\n**📅 Agenda**\n🕗 8:00 p.m. Bienvenida\n🎤 Host: Nefi Arroyo, líder del AWS User Group Perú\n\n🕗 A continuación: conversatorio con nuestros invitados\n🇵🇪 Jurgen Guerra, AWS Golden Jacket\n🇦🇷 Edu Spotti, AWS Builder of the Year 2026\n🇵🇪 Carmen Cornejo, becaria de AWS re:Invent y AWS Community Builder\n\n**Vamos a hablar de:**\n✈️ Cómo se vive re:Invent\n*Experiencias y anécdotas de Las Vegas.*\n\n🎓 Cómo conseguir una beca para asistir\n*Qué tener en cuenta si quieres postular.*\n\n💡 Tips para aprovechar el evento\n*Recomendaciones para organizarte y sacarle provecho al viaje.*\n\n🚀 Cómo impulsar tu carrera cloud\n*Consejos para crecer y participar en la comunidad.*\n\n💬 Al final: preguntas y conversación abierta\n\n**🎯 ¿Por qué asistir?**\n\n* Quieres ir a re:Invent y no sabes por dónde empezar\n* Te interesa postular a una beca y tienes dudas\n* Quieres conocer a más personas que trabajan o están aprendiendo\n\n**📌 Recomendaciones**\n\n* Regístrate aquí en Meetup para recibir el enlace\n* Conéctate unos minutos antes de las 8:00 p.m.\n* Trae tus preguntas\n\n**¡Nos vemos en línea!**"
+      "description": "AWS User Group Peru\nAWS re:Cap 2026: lo que se vivió en Las Vegas\n\n🚀 AWS re:Cap 2026\n📅 Fecha: domingo 27 de diciembre de 2026\n🕐 Hora: 8:00 p.m. (Perú) / 10:00 p.m. (Argentina)\n🎟 Evento gratuito\n📍 Lugar: virtual\n\n✨ Sobre este evento\nCada diciembre, miles de personas viajan a Las Vegas para re:Invent, el evento más grande de AWS. Desde aquí muchos lo vemos por streaming y pensamos: \"algún día\".\n\nEste domingo nos juntamos a conversar sobre cómo hacer que ese día llegue. No necesitas haber ido a re:Invent ni tener experiencia en Amazon Web Services (AWS) o computación en la nube. Es un espacio para todos; para preguntar con confianza, conocer gente de la comunidad y seguir creciendo juntos.\n\n📅 Agenda\n🕗 8:00 p.m. Bienvenida\n🎤 Host: Nefi Arroyo, líder del AWS User Group Perú\n\n🕗 A continuación: conversatorio con nuestros invitados\n🇵🇪 Jurgen Guerra, AWS Golden Jacket\n🇦🇷 Edu Spotti, AWS Builder of the Year 2026\n🇵🇪 Carmen Cornejo, becaria de AWS re:Invent y AWS Community Builder\n\nVamos a hablar de:\n✈️ Cómo se vive re:Invent\n*Experiencias y anécdotas de Las Vegas.*\n\n🎓 Cómo conseguir una beca para asistir\n*Qué tener en cuenta si quieres postular.*\n\n💡 Tips para aprovechar el evento\n*Recomendaciones para organizarte y sacarle provecho al viaje.*\n\n🚀 Cómo impulsar tu carrera cloud\n*Consejos para crecer y participar en la comunidad.*\n\n💬 Al final: preguntas y conversación abierta\n\n🎯 ¿Por qué asistir?\n\n• Quieres ir a re:Invent y no sabes por dónde empezar\n• Te interesa postular a una beca y tienes dudas\n• Quieres conocer a más personas que trabajan o están aprendiendo\n\n📌 Recomendaciones\n\n• Regístrate aquí en Meetup para recibir el enlace\n• Conéctate unos minutos antes de las 8:00 p.m.\n• Trae tus preguntas\n\n¡Nos vemos en línea!"
     },
     {
       "id": "04e5657f23b1aaab476991a9d1764568",
@@ -92,7 +92,7 @@
       "origin": "source",
       "source": "Meetup · Tecnología en Lima",
       "location": "",
-      "description": "Agenda:\n\n* re:Cap de AWS re:Invent realizado\n* Los nuevos anuncios de productos y servicios de AWS\n* Próximos eventos\n* Rifa de créditos de AWS."
+      "description": "Agenda:\n\n• re:Cap de AWS re:Invent realizado\n• Los nuevos anuncios de productos y servicios de AWS\n• Próximos eventos\n• Rifa de créditos de AWS."
     },
     {
       "id": "67601a138c8d701162d7185564d4954a",
@@ -167,7 +167,7 @@
       "origin": "source",
       "source": "Meetup · Tecnología en Lima",
       "location": "NTT DATA Bloom, Av. Javier Prado Oeste 2501, Magdalena del Mar 15076, Peru, Magdalena del Mar, Magdalena del Mar, pe",
-      "description": "**Local time:**\n**Sat, Jan 23, 2027 · 11:30 - 16:00 PET** (UTC -5)\n\\-\\-\\-\\-\\-\n**Experience Microsoft Ignite in your local community!**\n\nJoin us for Microsoft Ignite //localhost: Lima, a free, in-person community event bringing the latest innovations, technical insights, and hands-on learning from Microsoft Ignite to your city.\n\nHosted by **Jesus Gonzales and Ernesto Cardenas, Microsoft MVP, Peru,** this event is an opportunity to explore Microsoft technologies, learn from technical experts, and connect with fellow developers, IT professionals, architects, data and AI practitioners, and technology enthusiasts.\n\n**What to Expect**\n\n* **Discover the latest innovations:** Explore key announcements, technologies, and insights from Microsoft Ignite.\n* **Get hands-on:** Participate in technical sessions and hands-on labs focused on Microsoft technologies.\n* **Learn from experts:** Hear from local community leaders and technical experts sharing practical knowledge and real-world experiences.\n* **Connect with your community:** Meet like-minded professionals, exchange ideas, and build meaningful connections.\n\n**Register to Attend**\nReserve your spot by clicking Attend and completing the required registration questions.\nThis event is free to attend, but registration is required. All attendees must participate in person.\n\nWe look forward to bringing the Microsoft Ignite experience to your local community!\n\n**Important Information & Required Acknowledgements**\nPlease read the following information carefully before registering. You will be required to acknowledge these terms in the registration form.\n\n**1\\. Event Details\\, Changes\\, and Expenses**\nI acknowledge that event dates, times, locations, and other details are subject to change, and events may be rescheduled or canceled. I understand that I am responsible for my own travel, accommodation, and related expenses, and that Microsoft and event organizers will not reimburse these costs, including expenses incurred due to event changes, cancellations, rescheduling, or errors in published event information.\n\n**2\\. Release of Liability**\nI agree, to the extent allowed by law, to release and hold harmless Microsoft and the event organizers (as well as their respective parents, partners, subsidiaries, affiliates, employees, and agents) from any and all liability or any injury, loss, or damage of any kind arising in connection with this event.\n\n**3\\. Event\\-Related Communications**\nI understand that Microsoft and the community organizer(s) hosting this event may contact me using the email address provided regarding the event I am registering for, including registration confirmations, reminders, logistical information, schedule changes, and other event-related updates.\n\n**4\\. Marketing consent in accordance with the Microsoft Privacy Statement**\nSee [Microsoft Privacy Statement. ](https://go.microsoft.com/fwlink/?LinkId=521839)\n\nBy registering for this event, you will be asked to confirm that you have read and acknowledged the above information."
+      "description": "Local time:\nSat, Jan 23, 2027 · 11:30 - 16:00 PET (UTC -5)\n\nExperience Microsoft Ignite in your local community!\n\nJoin us for Microsoft Ignite //localhost: Lima, a free, in-person community event bringing the latest innovations, technical insights, and hands-on learning from Microsoft Ignite to your city.\n\nHosted by Jesus Gonzales and Ernesto Cardenas, Microsoft MVP, Peru, this event is an opportunity to explore Microsoft technologies, learn from technical experts, and connect with fellow developers, IT professionals, architects, data and AI practitioners, and technology enthusiasts.\n\nWhat to Expect\n\n• Discover the latest innovations: Explore key announcements, technologies, and insights from Microsoft Ignite.\n• Get hands-on: Participate in technical sessions and hands-on labs focused on Microsoft technologies.\n• Learn from experts: Hear from local community leaders and technical experts sharing practical knowledge and real-world experiences.\n• Connect with your community: Meet like-minded professionals, exchange ideas, and build meaningful connections.\n\nRegister to Attend\nReserve your spot by clicking Attend and completing the required registration questions.\nThis event is free to attend, but registration is required. All attendees must participate in person.\n\nWe look forward to bringing the Microsoft Ignite experience to your local community!\n\nImportant Information & Required Acknowledgements\nPlease read the following information carefully before registering. You will be required to acknowledge these terms in the registration form.\n\n1. Event Details\\, Changes\\, and Expenses\nI acknowledge that event dates, times, locations, and other details are subject to change, and events may be rescheduled or canceled. I understand that I am responsible for my own travel, accommodation, and related expenses, and that Microsoft and event organizers will not reimburse these costs, including expenses incurred due to event changes, cancellations, rescheduling, or errors in published event information.\n\n2. Release of Liability\nI agree, to the extent allowed by law, to release and hold harmless Microsoft and the event organizers (as well as their respective parents, partners, subsidiaries, affiliates, employees, and agents) from any and all liability or any injury, loss, or damage of any kind arising in connection with this event.\n\n3. Event-Related Communications\nI understand that Microsoft and the community organizer(s) hosting this event may contact me using the email address provided regarding the event I am registering for, including registration confirmations, reminders, logistical information, schedule changes, and other event-related updates.\n\n4. Marketing consent in accordance with the Microsoft Privacy Statement\nSee Microsoft Privacy Statement.  (https://go.microsoft.com/fwlink/?LinkId=521839)\n\nBy registering for this event, you will be asked to confirm that you have read and acknowledged the above information."
     },
     {
       "id": "b46bec000e034a50d58812b2bf5d2318",
@@ -268,7 +268,7 @@
       "error": null,
       "status": "ok",
       "skipped": 0,
-      "checkedAt": "2026-12-27T01:31:57.064338+00:00"
+      "checkedAt": "2026-12-27T01:39:44.208120+00:00"
     },
     {
       "url": "https://api.lu.ma/discover/get-paginated-events?pagination_limit=50&latitude=-6.7714&longitude=-79.8409",
@@ -277,7 +277,7 @@
       "error": null,
       "status": "ok",
       "skipped": 0,
-      "checkedAt": "2026-12-27T01:31:57.066914+00:00"
+      "checkedAt": "2026-12-27T01:39:44.208846+00:00"
     },
     {
       "url": "https://www.meetup.com/find/?location=pe--Lima&source=EVENTS&categoryId=546",
@@ -286,7 +286,7 @@
       "error": null,
       "status": "ok",
       "skipped": 0,
-      "checkedAt": "2026-12-27T01:31:57.068399+00:00"
+      "checkedAt": "2026-12-27T01:39:44.210015+00:00"
     },
     {
       "url": "https://www.meetup.com/find/?location=pe--Chiclayo&source=EVENTS&categoryId=546",
@@ -295,7 +295,7 @@
       "error": null,
       "status": "ok",
       "skipped": 0,
-      "checkedAt": "2026-12-27T01:31:57.068813+00:00"
+      "checkedAt": "2026-12-27T01:39:44.210652+00:00"
     },
     {
       "url": "https://www.meetup.com/awsperu/events/ical/",
@@ -304,7 +304,7 @@
       "error": null,
       "status": "ok",
       "skipped": 0,
-      "checkedAt": "2026-12-27T01:31:57.073178+00:00"
+      "checkedAt": "2026-12-27T01:39:44.211265+00:00"
     },
     {
       "url": "https://www.meetup.com/aws-girls-peru/events/ical/",
@@ -313,7 +313,7 @@
       "error": null,
       "status": "ok",
       "skipped": 0,
-      "checkedAt": "2026-12-27T01:31:57.073623+00:00"
+      "checkedAt": "2026-12-27T01:39:44.211838+00:00"
     },
     {
       "url": "https://www.eventbrite.com/d/peru--lima/technology/",
@@ -322,7 +322,7 @@
       "error": null,
       "status": "ok",
       "skipped": 0,
-      "checkedAt": "2026-12-27T01:31:57.074011+00:00"
+      "checkedAt": "2026-12-27T01:39:44.212242+00:00"
     },
     {
       "url": "https://www.eventbrite.com/d/peru--chiclayo/technology/",
@@ -331,7 +331,7 @@
       "error": null,
       "status": "ok",
       "skipped": 0,
-      "checkedAt": "2026-12-27T01:31:57.074642+00:00"
+      "checkedAt": "2026-12-27T01:39:44.212843+00:00"
     },
     {
       "url": "https://www.eventbrite.com/d/peru/technology/",
@@ -340,7 +340,7 @@
       "error": null,
       "status": "ok",
       "skipped": 0,
-      "checkedAt": "2026-12-27T01:31:58.162495+00:00"
+      "checkedAt": "2026-12-27T01:39:45.620333+00:00"
     },
     {
       "url": "https://gdg.community.dev/api/search/event/?q=Peru&status=Upcoming",
@@ -349,7 +349,7 @@
       "error": null,
       "status": "ok",
       "skipped": 0,
-      "checkedAt": "2026-12-27T01:31:58.259249+00:00"
+      "checkedAt": "2026-12-27T01:39:45.680842+00:00"
     }
   ]
 }

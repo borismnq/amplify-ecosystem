@@ -186,6 +186,16 @@ def clean_text(value: Any, limit: int = 4000) -> str:
     return text.strip()[:limit]
 
 
+def plain_markdown(text: str) -> str:
+    text = re.sub(r"\\([\\`*_{}\[\]()#+\-.!>])", r"\1", text)
+    text = re.sub(r"!?\[([^\]]+)\]\((https?://[^)\s]+)\)", r"\1 (\2)", text)
+    text = re.sub(r"\*\*(.+?)\*\*|__(.+?)__", lambda m: m.group(1) or m.group(2), text)
+    text = re.sub(r"(?m)^\s{0,3}#{1,6}\s+", "", text)
+    text = re.sub(r"(?m)^\s*(?:-{3,}|\*{3,}|_{3,})\s*$", "", text)
+    text = re.sub(r"(?m)^(\s*)[*+]\s+", r"\1• ", text)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
 def safe_link(value: Any, base: str = "") -> str:
     if not isinstance(value, str) or not value.strip():
         return ""
@@ -1191,6 +1201,7 @@ def collect_source(source: dict) -> tuple[list[dict], dict]:
                         merged["organizer"] = source.get("organizer", "")
                     raw = merged
                 event = normalize(raw, source, final_url)
+                event["description"] = plain_markdown(event["description"])
                 if not relevant(raw, event, source) or not is_current(event):
                     continue
                 identity = (event["url"] or norm(event["title"])) + "|" + event["start"]
