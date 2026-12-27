@@ -1,0 +1,31 @@
+.tools input, .tools textarea, .tools select { width: 100%; min-width: 0; }
+.tools h2, .tools h3, .tools p, .tools li { overflow-wrap: anywhere; }
+.tools-editor { min-width: 0; }
+.tools-editor textarea { resize: vertical; min-height: 220px; tab-size: 2; }
+.tools-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 0 12px; }
+.tools-branch { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; margin-bottom: 12px; }
+.tools-branch label { margin: 6px 0 0; }
+.tools .tools-check { flex-direction: row; align-items: center; gap: 8px; }
+.tools .tools-check input { width: auto; }
+.tools .tools-invalid { border-color: #8d2f2f; background: #fff5f3; }
+.tools-error { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tools-break { overflow-wrap: anywhere; }
+.tools-table { min-width: 620px; }
+.tools-table progress { display: block; width: 100%; height: 8px; margin-top: 6px; accent-color: #2f6b3a; }
+.tools-warning { color: #7a4e2d; }
+.tools-warnings { margin: 14px 0; }
+.tools-exceeded { background: #fbefeb; }
+.tools-exceeded progress { accent-color: #8d2f2f; }
+.tools-warning progress { accent-color: #a66b2e; }
+tr.tools-warning progress { accent-color: #a66b2e; }
+.tools summary { cursor: pointer; font-weight: 600; }
+.tools .stats strong { font-size: 24px; overflow-wrap: anywhere; }
+
+@media (max-width: 800px) {
+  .tools .panel { padding: 12px; }
+  .tools .inline label { width: 100%; }
+  .tools-branch { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .tools-branch button { margin-top: 8px; justify-self: start; }
+  .tools button, .tools input, .tools select, .tools summary, .tools .tools-check { min-height: 36px; }
+  .tools .tools-check input { min-height: 20px; width: 20px; }
+}
