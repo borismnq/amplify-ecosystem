@@ -1,0 +1,57 @@
+name: Mantener activas las bases de datos
+
+on:
+  schedule:
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Comprobar la fecha y la configuración
+        id: check
+        env:
+          DB1_DATABASE_URL: ${{ secrets.DB1_DATABASE_URL }}
+          DB2_DATABASE_URL: ${{ secrets.DB2_DATABASE_URL }}
+        run: |
+          # Días transcurridos desde 1970-01-01: mantiene un intervalo exacto de 5 días.
+          days=$(( $(date -u +%s) / 86400 ))
+          if [ "${{ github.event_name }}" = "schedule" ] && [ $(( days % 5 )) -ne 0 ]; then
+            echo "Hoy no corresponde ejecutar el ping: se ejecuta cada 5 días."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$DB1_DATABASE_URL" ] && [ -z "$DB2_DATABASE_URL" ]; then
+            echo "::notice::Ping omitido. Configura los secretos DB1_DATABASE_URL y DB2_DATABASE_URL para mantener activas las bases desplegadas."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$DB1_DATABASE_URL" ] || [ -z "$DB2_DATABASE_URL" ]; then
+            echo "::error::Configuración incompleta. Define ambos secretos: DB1_DATABASE_URL y DB2_DATABASE_URL."
+            exit 1
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.run == 'true'
+
+      - uses: actions/setup-go@v5
+        if: steps.check.outputs.run == 'true'
+        with:
+          go-version: "1.22"
+          cache: false
+
+      - name: Enviar ping a db1 y db2
+        if: steps.check.outputs.run == 'true'
+        working-directory: services/go/webhook-relay
+        env:
+          DB1_DATABASE_URL: ${{ secrets.DB1_DATABASE_URL }}
+          DB2_DATABASE_URL: ${{ secrets.DB2_DATABASE_URL }}
+        run: |
+          go build -o /tmp/webhook-relay .
+          /tmp/webhook-relay ping
