@@ -134,7 +134,7 @@ export default function Mcp({ ecosystem = false }: { ecosystem?: boolean }) {
         || JSON.stringify(data.result, null, 2);
       const isError = Boolean(data.result?.isError);
       setOutput({ text, isError, latencyMs: data.latencyMs, tool: tool.name });
-      setLog((prev) => [{ time: new Date().toLocaleTimeString("es-PE"), server: server?.name ?? selected, tool: tool.name, ok: !isError, ms: data.latencyMs }, ...prev].slice(0, 20));
+      setLog((prev) => [{ time: new Date().toLocaleTimeString("es-PE", { timeZone: "America/Lima" }), server: server?.name ?? selected, tool: tool.name, ok: !isError, ms: data.latencyMs }, ...prev].slice(0, 20));
     });
   }
 

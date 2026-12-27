@@ -535,7 +535,7 @@ export function HealthMonitor({ onNavigate }: Props) {
       {[...warnings.values()].map((e) => (
         <section className="panel health-alert" role="alert" key={e.id}>
           <h3>Presión muy alta: {e.systolic}/{e.diastolic} mmHg</h3>
-          <p>{dateTime(e.recordedAt)}. {e.category?.warning}</p>
+          <p>{dateTime(e.recordedAt).replace(/\.$/, "")}. {e.category?.warning}</p>
         </section>
       ))}
       {pendingSevere && <section className="panel health-alert" role="alert"><h3>Hay una lectura muy alta pendiente de sincronización</h3><p>{SEVERE}</p></section>}

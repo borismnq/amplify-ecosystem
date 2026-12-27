@@ -1,7 +1,10 @@
 import { useState } from "react";
 
 export function errorText(err: unknown): string {
-  if (err instanceof TypeError) return "No se pudo conectar con el servicio. Comprueba que el entorno esté en ejecución.";
+  if (err instanceof TypeError) {
+    if (!navigator.onLine) return "Sin conexión a internet. Vuelve a intentarlo cuando se restablezca la conexión.";
+    return "No se pudo conectar con el servicio. Comprueba que el entorno esté en ejecución.";
+  }
   return err instanceof Error ? err.message : "Ocurrió un error inesperado.";
 }
 
@@ -44,5 +47,5 @@ export function download(name: string, content: string) {
 }
 
 export function formatDate(value: string) {
-  return new Date(value).toLocaleString("es-PE", { dateStyle: "short", timeStyle: "short" });
+  return new Date(value).toLocaleString("es-PE", { dateStyle: "short", timeStyle: "short", timeZone: "America/Lima" });
 }

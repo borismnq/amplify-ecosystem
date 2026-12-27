@@ -119,9 +119,10 @@ function n(value: number | null | undefined) {
   return value == null ? "—" : value.toLocaleString("es-PE", { maximumFractionDigits: 1 });
 }
 function day(value: string) {
-  return new Date(`${value}T12:00:00-05:00`).toLocaleDateString("es-PE", {
+  const label = new Date(`${value}T12:00:00-05:00`).toLocaleDateString("es-PE", {
     timeZone: "America/Lima", weekday: "long", day: "numeric", month: "long",
   });
+  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 function timestamp(value: string) {
   return new Date(value).toLocaleString("es-PE", {
@@ -460,7 +461,7 @@ export default function Meals({ onNavigate }: { onNavigate?: (path: string) => v
               ))}
             </div>
             <div className="section-head spaced">
-              <h3 className="health-capitalize">{day(current.date)}</h3>
+              <h3>{day(current.date)}</h3>
               <small>{n(current.sodium)} mg de sodio · {n(current.calories)} kcal</small>
             </div>
             <div className="two">

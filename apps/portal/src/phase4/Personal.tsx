@@ -39,6 +39,12 @@ function day(value: string) {
   });
 }
 
+function monthName(value: string) {
+  return new Date(`${value}-01T12:00:00-05:00`).toLocaleDateString("es-PE", {
+    timeZone: "America/Lima", month: "long", year: "numeric",
+  });
+}
+
 function timestamp(value: string) {
   return new Date(value).toLocaleString("es-PE", {
     timeZone: "America/Lima", dateStyle: "medium", timeStyle: "short",
@@ -791,12 +797,12 @@ export function Finances() {
               <div className="stats">
                 <div><strong>{money(data.summary.monthlySubscriptions, c)}</strong><span>Suscripciones activas al mes</span></div>
                 <div><strong>{money(data.summary.annualSubscriptions, c)}</strong><span>Suscripciones activas al año</span></div>
-                <div><strong>{money(data.summary.monthlyExpenses, c)}</strong><span>Gastos registrados en {data.summaryMonth}</span></div>
+                <div><strong>{money(data.summary.monthlyExpenses, c)}</strong><span>Gastos registrados en {monthName(data.summaryMonth)}</span></div>
                 <div><strong>{money(data.summary.projected, c)}</strong><span>Total mensual estimado</span></div>
               </div>
               <div className="two">
                 <section className="panel">
-                  <h2>Presupuesto de {data.summaryMonth}</h2>
+                  <h2>Presupuesto de {monthName(data.summaryMonth)}</h2>
                   <p><small>Suma los gastos registrados del mes y el costo mensual equivalente de las suscripciones activas. Los filtros de categoría y moneda no modifican este cálculo.</small></p>
                   {data.summary.budget ? (
                     <>

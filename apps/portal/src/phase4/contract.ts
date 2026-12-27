@@ -127,19 +127,19 @@ export function parseDocument(text: string, name = "Documento"): Doc {
       if (!jsonDone && (trimmed.startsWith("{") || trimmed.startsWith("["))) {
         try {
           JSON.parse(trimmed);
-        } catch (err) {
-          return fail(`JSON o YAML inválido${where}. ${err instanceof Error ? err.message : ""}`);
+        } catch {
+          return fail(`JSON o YAML inválido${where}. Revisa las comillas, las comas y los corchetes.`);
         }
       }
-      const detail = e.code === "DUPLICATE_KEY" ? "hay una clave duplicada." : e.message;
+      const detail = e.code === "DUPLICATE_KEY" ? "hay una clave duplicada." : "revisa la sangría y la sintaxis del documento.";
       return fail(`YAML inválido${where}: ${detail}`);
     }
-    if (d.warnings.length) return fail(`YAML no compatible: ${d.warnings[0].message}`);
+    if (d.warnings.length) return fail("YAML no compatible. Usa etiquetas y sintaxis estándar de YAML.");
     const yamlRoot: unknown = d.toJS({ maxAliasCount: 100 });
     if (!jsonDone) root = yamlRoot;
   } catch (err) {
     if (err instanceof Error && err.message.startsWith(`${name}:`)) throw err;
-    return fail(`no se pudo leer el documento. ${err instanceof Error ? err.message : String(err)}`);
+    return fail("no se pudo leer el documento. Revisa su estructura y sus referencias.");
   }
 
   if (typeof root === "boolean") {
