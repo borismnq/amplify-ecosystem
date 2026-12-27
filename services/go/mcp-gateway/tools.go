@@ -59,6 +59,7 @@ func service(name, method, path string, body any) (any, error) {
 		"rag":    env("RAG_URL", "http://127.0.0.1:4318"),
 		"agents": env("AGENTS_URL", "http://127.0.0.1:4319"),
 		"evals":  env("EVALS_URL", "http://127.0.0.1:4320"),
+		"events": env("EVENTS_SCRAPER_URL", "http://127.0.0.1:4323"),
 	}
 	var reader io.Reader
 	if body != nil {
@@ -190,9 +191,46 @@ var publicTools = []tool{
 		func(_ map[string]any) (any, error) {
 			return service("evals", "GET", "/v1/trace-summary", nil)
 		}),
+	makeTool("list_tech_events", "Lista los eventos tecnológicos recopilados en Perú.", false,
+		map[string]property{"city": textProp("Filtra por ciudad, por ejemplo Lima, Chiclayo u Online", 100)}, nil,
+		func(a map[string]any) (any, error) {
+			data, err := service("events", "GET", "/v1/events", nil)
+			if err != nil {
+				return nil, err
+			}
+			m, _ := data.(map[string]any)
+			events, _ := m["events"].([]any)
+			out := []any{}
+			filter := strings.ToLower(strings.TrimSpace(str(a, "city")))
+			for _, e := range events {
+				event, _ := e.(map[string]any)
+				city, _ := event["city"].(string)
+				if filter != "" && strings.ToLower(city) != filter {
+					continue
+				}
+				out = append(out, map[string]any{
+					"title": event["title"], "start": event["start"], "city": event["city"],
+					"mode": event["mode"], "topic": event["topic"], "url": event["url"],
+				})
+			}
+			return map[string]any{"events": out}, nil
+		}),
 }
 
 var privateTools = []tool{
+	makeTool("list_product_specs", "Lista los proyectos personales de Product-to-Dev Spec Hub.", false, nil, nil,
+		func(_ map[string]any) (any, error) {
+			return service("agents", "GET", "/v1/product-specs", nil)
+		}),
+	makeTool("list_reading_queue", "Lista los artículos de la cola de lectura personal.", false,
+		map[string]property{"status": {Type: "string", Description: "Filtra por estado", Enum: []string{"all", "active", "unread", "read", "archived"}}}, nil,
+		func(a map[string]any) (any, error) {
+			status := str(a, "status")
+			if status == "" {
+				status = "active"
+			}
+			return service("rag", "GET", "/v1/reading/articles?status="+url.QueryEscape(status), nil)
+		}),
 	makeTool("search_personal_notes", "Busca en las notas personales de Second Brain.", false,
 		map[string]property{"query": textProp("Pregunta o palabras clave", 500)}, []string{"query"},
 		func(a map[string]any) (any, error) {

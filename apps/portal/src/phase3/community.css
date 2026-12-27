@@ -1,0 +1,33 @@
+.community { overflow-wrap: anywhere; }
+.community h2 { font-size: 24px; }
+.community p { margin-top: 0; }
+.community h2 + p, .community h3 + p { margin-bottom: 12px; }
+.community input, .community textarea, .community select { width: 100%; min-width: 0; }
+.community textarea { resize: vertical; }
+.community .community-list { max-height: 420px; overflow: auto; }
+.community .community-check { flex-direction: row; align-items: center; gap: 8px; }
+.community .community-check input { width: auto; }
+.community details { margin-top: 12px; }
+.community summary { cursor: pointer; font-weight: 600; }
+.community .community-events { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.community .community-event { border: 1px solid #e4dccf; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; background: #fff; }
+.community .community-event h3 { font-size: 19px; margin: 0; }
+.community .community-event p { margin: 0; }
+.community .community-description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+.community .community-event-actions { margin-top: auto; padding-top: 8px; }
+.community .community-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; }
+.community .community-filters label { margin: 8px 0; }
+.community .community-secret { display: flex; gap: 8px; align-items: center; }
+.community .community-secret .code { flex: 1; min-width: 0; }
+.community .community-date { color: #7a4e2d; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 14px; }
+.community td { vertical-align: top; }
+.community .community-empty { padding: 18px; background: #f7f1e6; border-radius: 8px; }
+
+@media (max-width: 800px) {
+  .community .community-events, .community .community-filters { grid-template-columns: 1fr; }
+  .community .panel { padding: 14px; }
+  .community .community-secret { align-items: stretch; flex-direction: column; }
+}
+
+.community table { min-width: 620px; overflow-wrap: normal; word-break: normal; }
+.community td:first-child { min-width: 2.5em; }
