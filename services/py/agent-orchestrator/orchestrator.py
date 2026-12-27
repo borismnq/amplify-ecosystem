@@ -621,3 +621,6 @@ def save_version(job_id: int, p: VersionEdit):
 
 from phase3_specs import router as specs_router
 app.include_router(specs_router)
+
+from phase3_coach import router as coach_router
+app.include_router(coach_router)

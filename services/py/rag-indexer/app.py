@@ -199,3 +199,6 @@ def search(payload: SearchIn, request: Request) -> dict:
             for r in rows
         ]
     }
+
+from reading import router as reading_router
+app.include_router(reading_router)
