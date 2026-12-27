@@ -4,12 +4,16 @@ Monorepo de las 25 apps del plan de Amplify Basic. El portal reúne las 25 apps 
 
 - **Fase 1:** Hub del Ecosistema (A01), Agent Trace Viewer (A02), RAG Studio (A05), LLM Gateway Dashboard (A12) y Second Brain RAG (A19).
 - **Fase 2:** MCP Directory & Playground (A03), Prompt & Eval Studio (A04), Multi-Agent Debate Arena (A06), Architecture & PR Reviewer (A08), Ecosystem MCP Console (A09), Job Pipeline & Fit Scorer (A16) y CV Tailor Studio (A17).
-
 - **Fase 3:** SQL & RLS Copilot (A07), Voice-to-Spec Builder (A10), Webhook & Rate-Limit Lab (A11), Peru Tech Events Radar (A15), System Design & AI Coach (A18), Daily Brief & Reading Queue (A20) y Product-to-Dev Spec Hub (A21).
-
 - **Fase 4:** OpenAPI & JSON Contract Diff (A13), Amplify Basic & LLM Calculator (A14), Monitor de Presión y Hábitos (A22), Meal Planner Bajo en Sodio (A23), Finanzas y Suscripciones (A24) y Sandbox de Experimentos (A25).
 
 A13 y A14 funcionan completamente en el navegador. A22 se puede instalar como aplicación web progresiva (PWA) desde la compilación de producción del portal.
+
+## Documentación
+
+- [Inicio rápido](docs/getting-started.md): cómo preparar la base de datos y ejecutar todas las apps o solo las que funcionan en el navegador.
+- [Guía de cada app](docs/apps.md): uso de las 25 apps y dependencias entre ellas.
+- [Servicios](docs/services.md): inicio individual de servicios, configuración y solución de problemas.
 
 ## Qué hay
 
@@ -47,7 +51,6 @@ El portal queda en `http://127.0.0.1:4310`. Con el entorno en ejecución, `npm t
 | `MCP_OWNER_TOKEN` | Token Bearer para el endpoint personal de MCP. |
 | `MCP_ALLOW_LOCAL_PRIVATE=1` | Habilita el endpoint personal sin token; `scripts/dev.sh` lo activa para desarrollo local. |
 | `MCP_SERVERS` | Lista JSON de servidores MCP externos, por ejemplo `[{"id":"docs","name":"Docs","url":"https://example.com/mcp"}]`. Cada entrada admite `tokenEnv` con el nombre de la variable que contiene su token. |
-
 | `EVENTS_SOURCES`, `EVENTS_EXTRA_SOURCES` | Reemplaza o amplía las fuentes de eventos. Acepta una lista JSON de URLs o de objetos `{name, url, format, filter, tech}`. |
 | `DB1_DATABASE_URL`, `DB2_DATABASE_URL` | Conexiones a las bases desplegadas para los flujos programados de GitHub Actions. |
 
