@@ -128,12 +128,8 @@ def debate(p: DebateIn):
     for rnd in range(1, p.rounds + 1):
         for side in (0, 1):
             own, other = options[side], options[1 - side]
-            # Prefer criteria where this option has an advantage, then rotate.
-            ranked = sorted(
-                ordered,
-                key=lambda c: -(weights[c[0]] + 2 * (profiles[side][c[0]] - profiles[1 - side][c[0]])),
-            )
-            c = ranked[(rnd - 1) % len(ranked)]
+            # Both agents discuss the same criterion in each round.
+            c = ordered[(rnd - 1) % len(ordered)]
             criterion = c[1]
             if profiles[side][c[0]] > profiles[1 - side][c[0]]:
                 fallback = (
@@ -307,7 +303,7 @@ def review_diff(content: str) -> tuple[list[dict], list[str], dict]:
     tests: list[str] = []
     code = [f for f in files if re.search(r"\.(py|go|ts|tsx|js|jsx|java|rs)$", f) and not is_test(f)]
     if code and not any(is_test(f) for f in files):
-        out.append(finding("media", "Cambios de código sin pruebas", f"Se modificaron {len(code)} archivos de código y ningún archivo de pruebas.", "Agrega pruebas para el comportamiento nuevo y los casos de error."))
+        out.append(finding("media", "Cambios de código sin pruebas", (f"Se modificó 1 archivo de código y ningún archivo de pruebas." if len(code) == 1 else f"Se modificaron {len(code)} archivos de código y ningún archivo de pruebas."), "Agrega pruebas para el comportamiento nuevo y los casos de error."))
         tests.extend(f"Cubrir los cambios de {f}." for f in code[:8])
     if len(added) + removed > 400:
         out.append(finding("media", "Cambio extenso", f"El diff modifica {len(added) + removed} líneas.", "Divide el cambio en revisiones más pequeñas."))
@@ -330,10 +326,14 @@ def review(p: ReviewIn):
         findings, tests = review_architecture(p.content)
     findings.sort(key=lambda f: SEVERITY[f["severity"]])
     high = sum(f["severity"] == "alta" for f in findings)
-    fallback = (
-        f"Se encontraron {len(findings)} observaciones, {high} de prioridad alta. "
-        + ("Conviene resolver las de prioridad alta antes de continuar." if high else "Revisa las recomendaciones y completa las pruebas sugeridas.")
-    )
+    if not findings:
+        fallback = "Las reglas automáticas no encontraron observaciones. Completa las pruebas sugeridas antes de continuar."
+    else:
+        count = "Se encontró 1 observación" if len(findings) == 1 else f"Se encontraron {len(findings)} observaciones"
+        fallback = (
+            f"{count}, {high} de prioridad alta. "
+            + ("Conviene resolver las de prioridad alta antes de continuar." if high else "Revisa las recomendaciones y completa las pruebas sugeridas.")
+        )
     # Redact possible secrets before sending content to an external model.
     safe = SECRET_RE.sub("[secreto oculto]", p.content)
     kind = "un diff de código" if p.kind == "diff" else "una arquitectura"

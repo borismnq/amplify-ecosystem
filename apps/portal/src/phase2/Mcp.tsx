@@ -89,6 +89,7 @@ export default function Mcp({ ecosystem = false }: { ecosystem?: boolean }) {
     setValues({});
     setRaw("{}");
     setError("");
+    setOutput(null);
     const props = Object.values(t.inputSchema?.properties ?? {});
     setAdvanced(props.some((p) => p.type !== "string"));
   }
@@ -109,6 +110,7 @@ export default function Mcp({ ecosystem = false }: { ecosystem?: boolean }) {
 
   async function execute() {
     if (!tool) return;
+    setOutput(null);
     await run(async () => {
       let args: Record<string, unknown> = {};
       if (advanced) {
@@ -184,7 +186,7 @@ export default function Mcp({ ecosystem = false }: { ecosystem?: boolean }) {
           <ul className="choices">
             {visibleServers.map((s) => (
               <li key={s.id}>
-                <button className={selected === s.id ? "choice selected" : "choice"} onClick={() => { setSelected(s.id); void loadTools(s.id); }}>
+                <button className={selected === s.id ? "choice selected" : "choice"} disabled={busy} onClick={() => { setSelected(s.id); void loadTools(s.id); }}>
                   <strong>{s.name}</strong>
                   <span>{s.description}</span>
                   <small>{s.kind}{s.private ? " · personal" : ""}</small>
@@ -200,7 +202,7 @@ export default function Mcp({ ecosystem = false }: { ecosystem?: boolean }) {
           <ul className="choices">
             {tools.map((t) => (
               <li key={t.name}>
-                <button className={toolName === t.name ? "choice selected" : "choice"} onClick={() => choose(t)}>
+                <button className={toolName === t.name ? "choice selected" : "choice"} disabled={busy} onClick={() => choose(t)}>
                   <strong><code>{t.name}</code></strong>
                   <span>{t.description}</span>
                 </button>

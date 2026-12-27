@@ -140,7 +140,12 @@ func handleRPC(req rpcRequest, private bool) *rpcResponse {
 			if err != nil {
 				return ok(toolResult(err.Error(), true))
 			}
-			data, _ := json.MarshalIndent(out, "", "  ")
+			var buf bytes.Buffer
+			enc := json.NewEncoder(&buf)
+			enc.SetEscapeHTML(false)
+			enc.SetIndent("", "  ")
+			_ = enc.Encode(out)
+			data := bytes.TrimSpace(buf.Bytes())
 			return ok(toolResult(string(data), false))
 		}
 		return fail(-32602, "herramienta desconocida: "+p.Name)

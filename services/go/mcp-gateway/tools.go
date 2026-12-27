@@ -101,6 +101,27 @@ func service(name, method, path string, body any) (any, error) {
 	return out, nil
 }
 
+func searchDocuments(corpus, query string) (any, error) {
+	data, err := service("rag", "POST", "/v1/search", map[string]any{"corpus": corpus, "query": query})
+	if err != nil {
+		return nil, err
+	}
+	m, ok := data.(map[string]any)
+	if !ok {
+		return nil, errors.New("respuesta inválida del servicio rag")
+	}
+	results, _ := m["results"].([]any)
+	relevant := []any{}
+	for _, r := range results {
+		item, _ := r.(map[string]any)
+		if score, _ := item["score"].(float64); score > 0.05 {
+			relevant = append(relevant, r)
+		}
+	}
+	m["results"] = relevant
+	return m, nil
+}
+
 func str(args map[string]any, key string) string {
 	s, _ := args[key].(string)
 	return s
@@ -146,7 +167,7 @@ var publicTools = []tool{
 	makeTool("search_public_documents", "Busca fragmentos en los documentos públicos de RAG Studio.", false,
 		map[string]property{"query": textProp("Pregunta o palabras clave", 500)}, []string{"query"},
 		func(a map[string]any) (any, error) {
-			return service("rag", "POST", "/v1/search", map[string]any{"corpus": "public", "query": str(a, "query")})
+			return searchDocuments("public", str(a, "query"))
 		}),
 	makeTool("list_public_documents", "Lista los documentos públicos indexados.", false, nil, nil,
 		func(_ map[string]any) (any, error) {
@@ -175,7 +196,7 @@ var privateTools = []tool{
 	makeTool("search_personal_notes", "Busca en las notas personales de Second Brain.", false,
 		map[string]property{"query": textProp("Pregunta o palabras clave", 500)}, []string{"query"},
 		func(a map[string]any) (any, error) {
-			return service("rag", "POST", "/v1/search", map[string]any{"corpus": "personal", "query": str(a, "query")})
+			return searchDocuments("personal", str(a, "query"))
 		}),
 	makeTool("list_personal_notes", "Lista las notas personales de Second Brain.", false, nil, nil,
 		func(_ map[string]any) (any, error) {

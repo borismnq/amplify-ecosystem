@@ -38,6 +38,14 @@ export default function App() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
+  useEffect(() => {
+    const label = NAV.find((item) => item.path === route)?.label;
+    document.title = route === "/" ? "Ecosistema Amplify" : `${label} · Ecosistema Amplify`;
+    if (!NAV.some((item) => item.path === window.location.pathname)) {
+      window.history.replaceState({}, "", "/");
+    }
+  }, [route]);
+
   function go(path: Route) {
     window.history.pushState({}, "", path);
     setRoute(path);
@@ -183,7 +191,7 @@ function Traces() {
       {loading && <p className="muted">Cargando trazas…</p>}
       {error && <p className="error">{error}</p>}
       {!loading && !error && rows.length === 0 && <p className="muted">Todavía no hay llamadas. Prueba una desde Gateway o inicia un debate.</p>}
-      {!loading && <TraceSummary />}
+      <TraceSummary />
       {rows.length > 0 && (
         <div className="table-wrap">
           <table>

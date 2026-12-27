@@ -160,7 +160,7 @@ export function Reviews() {
   const [title, setTitle] = useState("API de ejemplo");
   const [content, setContent] = useState(SAMPLE_ARCH);
   const h = useHistory<Review>("A08");
-  const { busy, error, run } = useAction();
+  const { busy, error, setError, run } = useAction();
 
   function switchKind(next: "architecture" | "diff") {
     setKind(next);
@@ -173,6 +173,7 @@ export function Reviews() {
   }
 
   async function submit() {
+    h.setCurrent(null);
     await run(async () => {
       const data = await postJSON("/api/agents/v1/reviews", { kind, title, content });
       h.setCurrent(data);
@@ -212,9 +213,9 @@ export function Reviews() {
           <p>{r.result.summary}</p>
           {r.result.stats && (
             <div className="stats">
-              <div><strong>{r.result.stats.files.length}</strong><span>archivos</span></div>
-              <div><strong>+{r.result.stats.added}</strong><span>líneas agregadas</span></div>
-              <div><strong>−{r.result.stats.removed}</strong><span>líneas eliminadas</span></div>
+              <div><strong>{r.result.stats.files.length}</strong><span>{r.result.stats.files.length === 1 ? "archivo" : "archivos"}</span></div>
+              <div><strong>+{r.result.stats.added}</strong><span>{r.result.stats.added === 1 ? "línea agregada" : "líneas agregadas"}</span></div>
+              <div><strong>−{r.result.stats.removed}</strong><span>{r.result.stats.removed === 1 ? "línea eliminada" : "líneas eliminadas"}</span></div>
             </div>
           )}
           <ul className="findings">
@@ -235,7 +236,7 @@ export function Reviews() {
           )}
         </section>
       )}
-      <History runs={h.runs} onOpen={(id) => void h.open(id)} error={h.historyError} active={r?.id} />
+      <History runs={h.runs} onOpen={(id) => { setError(""); void h.open(id); }} error={h.historyError} active={r?.id} />
     </main>
   );
 }
